@@ -139,9 +139,10 @@ $$('.scr').forEach((el) => {
 $('.url-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const url = $('#url').value.trim();
-  if (!url) return;
+  if (!url) { $('.form-note').textContent = 'Type your website address first.'; $('#url').focus(); return; }
   const s = encodeURIComponent('Teardown request: ' + url);
   const b = encodeURIComponent(`Hi Yogin,\n\nPlease send me a 5-minute teardown of ${url}.\n\nWhat I want the site to do better:\n\n`);
+  $('.form-note').textContent = 'Opening your mail app with the address filled in. If nothing opens, copy the email below.';
   location.href = `mailto:yoginparmar.work@gmail.com?subject=${s}&body=${b}`;
 });
 $$('.copy').forEach((b) => b.addEventListener('click', async () => {
@@ -208,7 +209,7 @@ function later() {
 const idx = $$('.index a');
 ['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i) => {
   ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%',
-    onToggle: (s) => { if (s.isActive) { idx.forEach((a, j) => a.classList.toggle('on', i === j)); $('.index').classList.toggle('hide', id === 'craft'); } } });
+    onToggle: (s) => { if (s.isActive) { idx.forEach((a, j) => a.classList.toggle('on', i === j)); $('.index').classList.toggle('over', id === 'craft'); } } });
 });
 
 /* ---------- before / after ---------- */

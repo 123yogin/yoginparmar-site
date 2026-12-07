@@ -55,7 +55,8 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 
 /* chapter index */
 .index{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:50;transition:opacity .4s}
-.index.hide{opacity:0;pointer-events:none}
+.index ol{padding:10px 12px;margin-right:-12px;border-radius:10px;transition:background .4s}
+.index.over ol{background:rgba(7,8,11,.94);box-shadow:0 0 0 1px var(--line2)}
 .index ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .index a{position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;font:11px var(--mono);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
 .index em{position:absolute;right:100%;margin-right:10px;white-space:nowrap;font:inherit;color:inherit;opacity:0;transform:translateX(6px);transition:.4s var(--ease)}
@@ -245,6 +246,7 @@ html.js .resolve .w{color:var(--dim);filter:blur(6px)}
 .url-form input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:500 clamp(17px,1.6vw,22px) var(--sans);padding:0 20px;outline:none}
 .url-form input::placeholder{color:var(--dim)}
 .btn{border:0;background:var(--lime);color:var(--lime-ink);font:600 16px var(--sans);padding:16px 24px;border-radius:99px;cursor:pointer;white-space:nowrap;will-change:transform}
+.form-note{margin:14px 0 0;min-height:1.4em;color:var(--lime);font-size:12px;text-transform:none}
 .mail{margin:22px 0 0;color:var(--mute);text-transform:none;font-size:13px}
 .mail-a{color:var(--ink);border-bottom:1px solid var(--line2)}
 .mail-a:hover{border-color:var(--lime)}
@@ -295,12 +297,12 @@ html.js .resolve .w{color:var(--dim);filter:blur(6px)}
   .h1{font-size:13.2vw;line-height:.9}
   .h1 em{display:block;font-size:1.2em;line-height:.95}
   .hero-sub{margin-top:18px;max-width:22ch}
-  .hero-frame{top:auto;bottom:96px;transform:translateX(-50%);width:84vw;aspect-ratio:auto;height:min(52svh,calc(84vw*1.9))}
+  .hero-frame{top:auto;bottom:132px;transform:translateX(-50%);width:84vw;aspect-ratio:auto;height:min(46svh,calc(84vw*1.9))}
   .hf-shot{display:none}.hf-shot-m{display:block}
   .hero-foot{bottom:84px;flex-direction:column;align-items:flex-start;gap:14px}
   .hero-foot p:first-child{font-size:11px;max-width:30ch}
 
-  .hero-end{white-space:normal;text-align:center;width:90vw;bottom:86px;font-size:10px}
+  .hero-end{white-space:normal;text-align:center;width:90vw;bottom:80px;font-size:10px}
   .facts div{grid-template-columns:92px 1fr}
   .phone{width:30%}
   .nums{grid-template-columns:repeat(2,1fr);gap:22px 12px}
