@@ -1,0 +1,10 @@
+# Old site URLs (before 7 Dec 2026) point to the matching part of the new one-page site
+/services /#prices 301
+/services/ /#prices 301
+/contact /#teardown 301
+/contact/ /#teardown 301
+/work/clinic-platform/ /#clinic 301
+/work/* /#signal 301
+/work /#signal 301
+/tips/* / 301
+/tips / 301

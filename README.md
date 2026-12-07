@@ -1,15 +1,13 @@
-# yoginparmar-site
+# yoginparmar-site · direction A "Noise to Signal"
 
-Source for Yogin Parmar's portfolio site (yoginparmar.pages.dev).
-
-Plain HTML and CSS, built by a zero-dependency Node script.
+Vite static site. Dark, one signal colour, raw WebGL2 hero (no 3D library), GSAP ScrollTrigger + Lenis.
 
 ```sh
-node build.mjs        # writes dist/
-npx wrangler pages deploy dist --project-name yoginparmar
+npm ci && npm run build    # writes dist/
 ```
 
-- `src/content.mjs`: every word on the site
-- `src/assets/style.css`: the design (light and dark)
-- `src/public/`: favicon, OG image, `_headers`
-- `tools/og.html`: source for the OpenGraph image
+- `index.html`: every word on the page
+- `src/field.js`: the hero particle field (noise -> signal)
+- `src/telemetry.js`: live numbers (LCP, FPS, weight) measured in the visitor's browser
+- `src/main.js`: scroll, transitions, cursor, before/after slider
+- Prices section is marked `<!-- PRICES: needs Yogin OK -->`
