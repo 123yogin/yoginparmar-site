@@ -71,9 +71,9 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 
 /* chapter index */
 .index{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:50;transition:opacity .4s}
-.index.over ol{background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 0 0 1px var(--line2)}
+.index.over ol,.index.over2 ol{background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 0 0 1px var(--line2)}
 .index ol{list-style:none;margin:0 -12px 0 0;padding:10px 12px;border-radius:10px;transition:background-color .4s;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-.index.over em{background:color-mix(in srgb,var(--bg) 94%,transparent);padding:2px 8px;border-radius:4px}
+.index.over em,.index.over2 em{background:color-mix(in srgb,var(--bg) 94%,transparent);padding:2px 8px;border-radius:4px}
 .index a{position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;font:12px var(--mono);letter-spacing:0;color:var(--dim)}
 .index em{position:absolute;right:100%;margin-right:10px;white-space:nowrap;font:inherit;color:inherit;font-family:var(--sans);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 html.js .index em{opacity:0;transform:translateX(6px)}
@@ -230,7 +230,7 @@ html.mo .clipin.in{clip-path:inset(0 0 0 0 round 8px)}
 .card-media{position:relative;display:block;color:var(--ink);aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line2);background:var(--bg2)}
 .card-media img,.card-vid{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;transition:transform 1s var(--ease)}
 .card-vid{object-position:0 0}
-.card-badge{position:absolute;left:12px;top:12px;z-index:1;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line2);color:var(--ink);font-size:12px}
+.card-badge{position:absolute;right:12px;bottom:12px;z-index:1;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line2);color:var(--ink);font-size:12px}
 
 html.mo .card .card-media{clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--ease)}
 html.mo .card.in .card-media{clip-path:inset(0)}
@@ -257,7 +257,7 @@ html.mo .card.in a:hover .card-media img,html.mo .card.in a:hover .card-vid{tran
 .mq-track span:nth-child(even){color:transparent;-webkit-text-stroke:1.5px var(--lime-ink)}
 .mq-track span:nth-child(even)::after{background:var(--lime-ink)}
 .cta-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px clamp(32px,5vw,96px);padding:clamp(40px,7vh,80px) var(--gut) 0}
-@media (min-width:1101px){.cta-in{padding-right:calc(var(--gut) + 112px)}}
+@media (min-width:1101px){.cta-in{padding-right:calc(var(--gut) + 160px)}}
 .cta-h{margin:0;font-size:clamp(46px,7.4vw,118px);font-weight:560;letter-spacing:-.055em;line-height:.92;text-wrap:balance}
 .cta-p{margin:0;grid-column:1;font-size:clamp(17px,1.5vw,21px);max-width:40ch;font-weight:500}
 .cta-btn{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:clamp(150px,13vw,200px);aspect-ratio:1;border-radius:50%;background:var(--lime-ink);color:var(--lime);font:600 17px var(--sans);text-align:center;will-change:transform;transition:background-color .3s,color .3s}
@@ -399,11 +399,11 @@ html.js .rv.in{opacity:1;transform:none}
 /* cursor */
 .cursor{position:fixed;left:0;top:0;z-index:180;pointer-events:none;width:0;height:0;display:none}
 .cursor::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--lime);transform-origin:center;transition:transform .35s var(--ease)}
-.cursor-l{position:absolute;left:46px;top:46px;transform:translate(-50%,-50%);font:600 12px var(--sans);color:var(--lime-ink);white-space:nowrap;transition:opacity .2s}
+.cursor-l{letter-spacing:0;line-height:1;position:absolute;left:46px;top:46px;transform:translate(-50%,-50%);font:600 12px var(--sans);color:var(--lime-ink);white-space:nowrap;transition:opacity .2s}
 html.js .cursor-l{opacity:0}
 .cursor{opacity:0}.cursor.on{opacity:1}
-.cursor.big::before{transform:translate(46px,46px) scale(6.4)}
-html.js .cursor.big .cursor-l{opacity:1}
+.cursor.grow::before{transform:translate(46px,46px) scale(6.4)}
+html.js .cursor.grow .cursor-l{opacity:1}
 @media (hover:hover) and (pointer:fine){.has-cursor .cursor{display:flex}}
 
 @media (min-width:1101px){.ch{padding-right:calc(var(--gut) + 112px)}}

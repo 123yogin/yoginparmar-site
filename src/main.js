@@ -92,11 +92,11 @@ $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
     t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
     history.replaceState(null, '', id === '#top' ? location.pathname : id);
   };
-  if (reduced || wiping) return land();
+  if (reduced || wiping || !fine) return land();
   wiping = true;
   gsap.timeline({ onComplete: () => { wiping = false; } })
     .set(bars, { transformOrigin: 'left' })
-    .to(bars, { scaleX: 1, duration: 0.42, ease: 'expo.in', stagger: { each: 0.018, from: 'random' } })
+    .to(bars, { scaleX: 1, duration: 0.42, ease: 'expo.in', stagger: { each: 0.012, from: 'random' } })
     .add(() => { land(); ScrollTrigger.update(); })
     .set(bars, { transformOrigin: 'right' })
     .to(bars, { scaleX: 0, duration: 0.5, ease: 'expo.out', stagger: { each: 0.018, from: 'random' } }, '+=0.06');
@@ -112,7 +112,7 @@ if (fine && !reduced) {
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor]');
-    if (t) { lab.textContent = t.dataset.cursor; cur.classList.add('big'); } else cur.classList.remove('big');
+    if (t) { lab.textContent = t.dataset.cursor; cur.classList.add('grow'); } else cur.classList.remove('grow');
   });
   /* magnetic buttons */
   $$('.mag').forEach((m) => {
@@ -274,30 +274,40 @@ if (fine && !reduced) {
 
 /* ---------- FAQ: native <details>, animated open/close, one open at a time ---------- */
 const qas = $$('.qa');
-const shut = (q) => {
-  if (!q.open) return;
-  if (reduced) { q.open = false; return; }
-  q.classList.remove('is-open');
-  const a = $('.qa-a', q);
-  const done = (e) => { if (e.target !== a) return; a.removeEventListener('transitionend', done); if (!q.classList.contains('is-open')) q.open = false; };
-  a.addEventListener('transitionend', done);
+const timers = new WeakMap();
+const setOpen = (q, want) => {
+  clearTimeout(timers.get(q));
+  if (reduced) { q.open = want; return; }
+  if (want) {
+    q.open = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => q.classList.add('is-open')));
+  } else {
+    q.classList.remove('is-open');
+    timers.set(q, setTimeout(() => { if (!q.classList.contains('is-open')) q.open = false; }, 520));
+  }
 };
 qas.forEach((q) => $('summary', q).addEventListener('click', (e) => {
-  if (reduced) { qas.forEach((o) => { if (o !== q) o.open = false; }); return; }
   e.preventDefault();
-  if (q.classList.contains('is-open')) return shut(q);
-  qas.forEach((o) => { if (o !== q) shut(o); });
-  q.open = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => q.classList.add('is-open')));
+  const want = reduced ? !q.open : !q.classList.contains('is-open');
+  qas.forEach((o) => { if (o !== q && (o.open || o.classList.contains('is-open'))) setOpen(o, false); });
+  setOpen(q, want);
 }));
+
+/* craft counter, also when motion is reduced (no scroll animation, just the number) */
+if (reduced) {
+  const cur = $('.cc-cur'), ccName = $('.cc-name');
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const i = $$('.tl-step').indexOf(e.target); cur.textContent = String(i + 1).padStart(2, '0'); ccName.textContent = $('h3', e.target).textContent; } }), { rootMargin: '-45% 0px -45% 0px' });
+  $$('.tl-step').forEach((st) => io.observe(st));
+}
 
 /* header gets a backing once we leave the hero */
 }
 function later() {
 /* ---------- chapter index ---------- */
 const idx = $$('.index a');
-['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i) => {
-  ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%',
+ScrollTrigger.create({ trigger: '#cta', start: 'top 60%', end: 'bottom 40%', onToggle: (s) => $('.index').classList.toggle('over2', s.isActive) });
+['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i, arr) => {
+  const nx = arr[i + 1]; ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', endTrigger: nx ? '#' + nx : undefined, end: nx ? 'top 50%' : 'bottom 50%',
     onToggle: (s) => { if (s.isActive) { idx.forEach((a, j) => a.classList.toggle('on', i === j)); $('.index').classList.toggle('over', id === 'craft'); } } });
 });
 
