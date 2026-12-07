@@ -228,7 +228,7 @@ a:hover { color: var(--accent); }
 .stats div { padding: 20px 16px 20px 0; }
 .stats div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
 .stats b { display: block; font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1; color: var(--ink); margin-bottom: 8px; font-variant-numeric: lining-nums; }
-.stats span { font-size: 0.875rem; color: var(--muted); }
+.stats span { display: block; font-size: 0.875rem; line-height: 1.45; color: var(--muted); }
 .tags { font-size: 0.8125rem; color: var(--muted); letter-spacing: 0.04em; }
 .next { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 28px; margin-top: 72px; }
 

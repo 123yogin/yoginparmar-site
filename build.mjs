@@ -26,7 +26,7 @@ function layout({ path, title, description, body, nav = "", jsonld = "", noindex
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<link rel="canonical" href="${canonical}">
+${noindex ? "" : `<link rel="canonical" href="${canonical}">`}
 ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Yogin Parmar">
 <meta property="og:title" content="${title}">
@@ -44,7 +44,9 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<meta property="og:t
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS}">
+<link rel="preload" as="style" href="${FONTS}">
+<link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="${FONTS}"></noscript>
 <link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 ${jsonld}
@@ -269,7 +271,7 @@ write(
     <p>Write a few lines about your app, where it runs and what is going wrong. I will reply with what I would look at first and whether the audit makes sense for you.</p>
     <div class="actions">
       <a class="btn" href="${mail("Hello from your site")}">Email me</a>
-      <a class="link-arrow" href="/contact/">Other ways to reach me →</a>
+      <a class="link-arrow" href="/contact/">What to include in your email →</a>
     </div>
   </div>
 </section>
@@ -437,7 +439,7 @@ write(
 </section>
 <section class="section" aria-label="Tips">
   <div class="wrap section-grid">
-    <div class="section-label"><p class="kicker"><span class="num">${String(TIPS.length).padStart(2, "0")}</span> · Tips</p></div>
+    <div class="section-label"><p class="kicker"><span class="num">01</span> · The tips</p></div>
     <ol class="tips">${TIPS.map(
       (t) => `<li><div><h2>${t.h}</h2><p>${t.p}</p>${t.eg ? `<p class="eg">${t.eg}</p>` : ""}</div></li>`
     ).join("")}</ol>

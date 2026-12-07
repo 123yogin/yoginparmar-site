@@ -288,7 +288,7 @@ export const TIPS = [
   },
   {
     h: "Save first, on payday",
-    p: "Move your savings out the day your salary lands, before you spend anything. Whatever is left is the real budget. Saving \"what is left at the end of the month\" rarely leaves anything.",
+    p: "Move your savings out the day your salary lands, before you spend anything. Whatever is left is the real budget. Saving “what is left at the end of the month” rarely leaves anything.",
   },
   {
     h: "Count the small payments",
