@@ -70,7 +70,7 @@ const PHONE = [
 
 function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-function build(fw, fh, target) {
+function build(fw, fh, target, vw, vh) {
   const portrait = fh > fw;
   const L = portrait ? PHONE : DESK;
   let area = 0; for (const r of L) area += r[2] * fw * r[3] * fh;
@@ -88,8 +88,8 @@ function build(fw, fh, target) {
       if (R() < 0.38) { nx = R(); ny = R(); } else {
         const lx = (u - 0.5) * w * fw * bs, ly = (v - 0.5) * h * fh * bs;
         const c = Math.cos(ba), s = Math.sin(ba);
-        nx = bx + (lx * c - ly * s) / innerWidth + (R() - 0.5) * 0.06;
-        ny = by + (lx * s + ly * c) / innerHeight + (R() - 0.5) * 0.06;
+        nx = bx + (lx * c - ly * s) / vw + (R() - 0.5) * 0.06;
+        ny = by + (lx * s + ly * c) / vh + (R() - 0.5) * 0.06;
       }
       out.n.push(nx, ny);
       out.s.push(R() * 0.6 + u * 0.25 + v * 0.15, R(), R(), R());
@@ -108,9 +108,19 @@ function build(fw, fh, target) {
   return { ...out, tile, count: out.t.length / 2 };
 }
 
-export function createField(canvas, frameEl, { reduced }) {
+// Renderer core. Runs in a Web Worker on an OffscreenCanvas when the browser allows it
+// (so the main thread never waits on the GPU), or inline as a fallback.
+export function makeRenderer(canvas, { reduced, mobile }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
+  // No GPU (software rasteriser): keep the idea, drop the cost.
+  let soft = false;
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(r));
+  } catch { /* ignore */ }
+  const still = reduced || soft;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
@@ -126,61 +136,92 @@ export function createField(canvas, frameEl, { reduced }) {
   const sizes = [2, 2, 4, 3, 3];
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  let count = 0, tile = 8, frame = [0, 0, 1, 1], w = 0, h = 0, built = '';
-  let progress = 0, mouse = [-9999, -9999], visible = true, raf = 0, last = 0, time = 0;
-  const mobile = matchMedia('(max-width: 760px)').matches;
-  const target = mobile ? 2600 : 6500;
-
-  function layout() {
-    const dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
-    w = innerWidth; h = canvas.clientHeight || innerHeight;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    const r = frameEl.getBoundingClientRect(), pr = canvas.getBoundingClientRect();
-    frame = [r.left - pr.left, r.top - pr.top, r.width, r.height];
-    const key = `${Math.round(r.width / 40)}x${Math.round(r.height / 40)}`;
-    if (key !== built) {
-      built = key;
-      const d = build(r.width, r.height, target);
-      [d.t, d.n, d.s, d.c, d.nc].forEach((arr, i) => {
-        gl.bindBuffer(gl.ARRAY_BUFFER, bufs[i]);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(i + 1);
-        gl.vertexAttribPointer(i + 1, sizes[i], gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(i + 1, 1);
-      });
-      count = d.count; tile = d.tile;
-    }
-  }
+  const raf = (typeof requestAnimationFrame === 'function') ? requestAnimationFrame.bind(self) : (f) => setTimeout(() => f(performance.now()), 16);
+  let count = 0, tile = 8, frame = [0, 0, 1, 1], w = 1, h = 1, built = '';
+  let progress = 0, mouse = [-9999, -9999], visible = true, running = false, last = 0, time = 0, pending = false;
+  const target = soft ? 1400 : mobile ? 2600 : 6500;
 
   function draw() {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(U.uRes, w, h); gl.uniform4f(U.uFrame, ...frame);
     gl.uniform1f(U.uP, progress); gl.uniform1f(U.uT, time);
     gl.uniform2f(U.uMouse, ...mouse); gl.uniform1f(U.uTile, tile);
-    gl.uniform1f(U.uMotion, reduced ? 0 : 1);
+    gl.uniform1f(U.uMotion, still ? 0 : 1);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   }
-
   function loop(now) {
-    raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || still) { running = false; return; }
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; time += dt;
-    draw();
-    if (!reduced) raf = requestAnimationFrame(loop);
+    draw(); raf(loop);
   }
-  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } };
-
-  layout(); draw();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); draw(); }, 120); });
-  addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; }, { passive: true });
-  document.addEventListener('visibilitychange', kick);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(canvas);
-  kick();
+  const kick = () => { if (!running && visible && !still) { running = true; last = 0; raf(loop); } };
+  const redraw = () => { if (still && !pending) { pending = true; raf(() => { pending = false; draw(); }); } };
 
   return {
-    count: () => count,
-    setProgress(p) { progress = p; if (reduced) draw(); },
-    relayout() { layout(); draw(); },
+    soft,
+    resize({ vw, vh, dpr, rect }) {
+      dpr = soft ? Math.min(dpr, 1) : Math.min(dpr, mobile ? 1.5 : 2);
+      w = vw; h = vh;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      frame = rect;
+      const key = `${Math.round(rect[2] / 40)}x${Math.round(rect[3] / 40)}`;
+      if (key !== built) {
+        built = key;
+        const d = build(rect[2], rect[3], target, vw, vh);
+        [d.t, d.n, d.s, d.c, d.nc].forEach((arr, i) => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufs[i]);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(i + 1);
+          gl.vertexAttribPointer(i + 1, sizes[i], gl.FLOAT, false, 0, 0);
+          gl.vertexAttribDivisor(i + 1, 1);
+        });
+        count = d.count; tile = d.tile;
+      }
+      draw(); kick();
+      return count;
+    },
+    progress(p) { progress = p; redraw(); },
+    mouse(x, y) { mouse = [x, y]; },
+    visible(v) { visible = v; if (v) { kick(); redraw(); } },
   };
+}
+
+// Main-thread wrapper: same interface whether the renderer lives in a worker or not.
+export function createField(canvas, frameEl, { reduced, onCount }) {
+  const mobile = matchMedia('(max-width: 760px)').matches;
+  const measure = () => {
+    const r = frameEl.getBoundingClientRect(), pr = canvas.getBoundingClientRect();
+    return { vw: pr.width || innerWidth, vh: pr.height || innerHeight, dpr: devicePixelRatio || 1, rect: [r.left - pr.left, r.top - pr.top, r.width, r.height] };
+  };
+  let send;
+  if (canvas.transferControlToOffscreen && typeof Worker === 'function') {
+    const off = canvas.transferControlToOffscreen();
+    const wk = new Worker(new URL('./field.worker.js', import.meta.url), { type: 'module' });
+    wk.onmessage = (e) => { if (e.data.count) onCount && onCount(e.data.count); };
+    wk.postMessage({ type: 'init', canvas: off, reduced, mobile, size: measure() }, [off]);
+    send = (type, data) => wk.postMessage({ type, data });
+  } else {
+    const r = makeRenderer(canvas, { reduced, mobile });
+    if (!r) return null;
+    onCount && onCount(r.resize(measure()));
+    send = (type, data) => {
+      if (type === 'resize') r.resize(data); else if (type === 'progress') r.progress(data);
+      else if (type === 'mouse') r.mouse(...data); else if (type === 'visible') r.visible(data);
+    };
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => send('resize', measure()), 150); });
+  if (!reduced) {
+    let mx = 0, my = 0, q = false;
+    addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      if (!q) { q = true; requestAnimationFrame(() => { q = false; const r = canvas.getBoundingClientRect(); send('mouse', [mx - r.left, my - r.top]); }); }
+    }, { passive: true });
+  }
+  let vis = true;
+  const setVis = () => send('visible', vis && !document.hidden);
+  document.addEventListener('visibilitychange', setVis);
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; setVis(); }).observe(canvas);
+  let lastP = -1;
+  return { setProgress(p) { if (p !== lastP) { lastP = p; send('progress', p); } } };
 }

@@ -29,14 +29,13 @@ const hero = $('.hero');
 const frame = $('.hero-frame');
 let field = null;
 const startField = () => {
-  try { field = createField($('.field'), frame, { reduced }); } catch (e) { field = null; }
+  try {
+    field = createField($('.field'), frame, { reduced, onCount: (c) => { const n = c.toLocaleString('en-US'); tele.set('count', n); tele.set('count2', n); } });
+  } catch (e) { field = null; }
   if (!field) { frame.style.setProperty('--fo', 1); frame.style.setProperty('--io', 1); return; }
-  const n = field.count().toLocaleString('en-US');
-  tele.set('count', n); tele.set('count2', n);
   field.setProgress(heroP);
 };
 let heroP = 0;
-if ('requestIdleCallback' in window) requestIdleCallback(startField, { timeout: 900 }); else setTimeout(startField, 300);
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const seg = (p, a, b) => clamp01((p - a) / (b - a));
@@ -60,65 +59,9 @@ if (!reduced) {
   });
 }
 
-/* ---------- 01 noise: words resolve ---------- */
-$$('[data-resolve]').forEach((el) => {
-  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
-  if (reduced) return;
-  gsap.to(el.querySelectorAll('.w'), {
-    opacity: 1, filter: 'blur(0px)', ease: 'none', stagger: 0.05,
-    scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 50%', scrub: 0.6 },
-  });
-});
-
-if (!reduced) {
-  /* generic reveals */
-  gsap.utils.toArray('.big, .ch-lede, .symptoms li, .plan, .cell, .rows li, .close-h, .close-sub, .url-form').forEach((el) => {
-    gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-  });
-
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1101px)', () => {
-    /* cases stack: the one underneath sinks back as the next slides over it */
-    const cases = $$('.case');
-    cases.forEach((c, i) => {
-      const next = cases[i + 1];
-      if (!next) return;
-      gsap.to(c, { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none',
-        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
-    });
-  });
-  mm.add('(min-width: 761px)', () => {
-    /* craft: horizontal track */
-    const track = $('.steps');
-    const dist = () => Math.max(0, track.scrollWidth - track.clientWidth + 40);
-    gsap.to(track, { x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '.craft', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: 0.8, invalidateOnRefresh: true } });
-  });
-
-  /* case visuals drift */
-  $$('.case-vis').forEach((v) => gsap.fromTo(v, { y: 60 }, { y: -40, ease: 'none', scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: true } }));
-
-  /* counters */
-  $$('[data-count]').forEach((el) => {
-    const end = +el.dataset.count, pre = el.textContent.startsWith('~') ? '~' : '';
-    if (!end) return;
-    const o = { v: 0 };
-    ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true,
-      onEnter: () => gsap.to(o, { v: end, duration: 1.6, ease: 'expo.out', onUpdate: () => { el.textContent = pre + Math.round(o.v); } }) });
-  });
-}
-
-/* header gets a backing once we leave the hero */
 const topEl = $('.top');
 const topBg = () => topEl.classList.toggle('solid', scrollY > hero.offsetHeight - 160);
 addEventListener('scroll', topBg, { passive: true }); topBg();
-
-/* ---------- chapter index ---------- */
-const idx = $$('.index a');
-['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i) => {
-  ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%',
-    onToggle: (s) => { if (s.isActive) idx.forEach((a, j) => a.classList.toggle('on', i === j)); } });
-});
 
 /* ---------- scanline wipe between chapters ---------- */
 const wipe = $('.wipe');
@@ -183,20 +126,6 @@ $$('.scr').forEach((el) => {
   });
 });
 
-/* ---------- before / after ---------- */
-$$('.ba').forEach((ba) => {
-  const r = $('.ba-range', ba);
-  const set = () => ba.style.setProperty('--x', r.value + '%');
-  r.addEventListener('input', set); set();
-  if (!reduced) ScrollTrigger.create({ trigger: ba, start: 'top 70%', once: true, onEnter: () => {
-    const o = { v: 92 };
-    gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { r.value = o.v; set(); } });
-  } });
-});
-
-/* ---------- pet ---------- */
-startPet($('.pet'), reduced);
-
 /* ---------- teardown form + copy ---------- */
 $('.url-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -211,4 +140,87 @@ $$('.copy').forEach((b) => b.addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copy'; }, 1800);
 }));
 
-addEventListener('load', () => ScrollTrigger.refresh());
+/* ---------- below the fold: set up after load, in small tasks so the page stays responsive ---------- */
+function below() {
+/* ---------- 01 noise: words resolve ---------- */
+$$('[data-resolve]').forEach((el) => {
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+  if (reduced) return;
+  gsap.to(el.querySelectorAll('.w'), {
+    color: '#ECEAE3', filter: 'blur(0px)', ease: 'none', stagger: 0.05,
+    scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 50%', scrub: 0.6 },
+  });
+});
+
+if (!reduced) {
+  /* generic reveals */
+  gsap.utils.toArray('.big, .ch-lede, .symptoms li, .plan, .cell, .rows li, .close-h, .close-sub, .url-form').forEach((el) => {
+    gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1101px)', () => {
+    /* cases stack: the one underneath sinks back as the next slides over it */
+    const cases = $$('.case');
+    cases.forEach((c, i) => {
+      const next = cases[i + 1];
+      if (!next) return;
+      gsap.to(c, { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none',
+        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
+    });
+  });
+  mm.add('(min-width: 761px)', () => {
+    /* craft: horizontal track */
+    const track = $('.steps');
+    const dist = () => Math.max(0, track.scrollWidth - track.clientWidth + 40);
+    gsap.to(track, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: '.craft', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: 0.8, invalidateOnRefresh: true } });
+  });
+
+  /* case visuals drift */
+  $$('.case-vis').forEach((v) => gsap.fromTo(v, { y: 60 }, { y: -40, ease: 'none', scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: true } }));
+
+  /* counters */
+  $$('[data-count]').forEach((el) => {
+    const end = +el.dataset.count, pre = el.textContent.startsWith('~') ? '~' : '';
+    if (!end) return;
+    const o = { v: 0 };
+    ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(o, { v: end, duration: 1.6, ease: 'expo.out', onUpdate: () => { el.textContent = pre + Math.round(o.v); } }) });
+  });
+}
+
+/* header gets a backing once we leave the hero */
+}
+function later() {
+/* ---------- chapter index ---------- */
+const idx = $$('.index a');
+['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i) => {
+  ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%',
+    onToggle: (s) => { if (s.isActive) idx.forEach((a, j) => a.classList.toggle('on', i === j)); } });
+});
+
+/* ---------- before / after ---------- */
+$$('.ba').forEach((ba) => {
+  const r = $('.ba-range', ba);
+  const set = () => ba.style.setProperty('--x', r.value + '%');
+  r.addEventListener('input', set); set();
+  if (!reduced) ScrollTrigger.create({ trigger: ba, start: 'top 70%', once: true, onEnter: () => {
+    const o = { v: 92 };
+    gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { r.value = o.v; set(); } });
+  } });
+});
+
+/* ---------- pet ---------- */
+startPet($('.pet'), reduced);
+
+}
+const nap = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const idle = () => new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1200 }) : setTimeout(r, 200)));
+async function boot() {
+  await nap(); below();
+  await nap(); later();
+  await nap(); ScrollTrigger.refresh();
+  await idle(); startField();
+}
+if (document.readyState === 'complete') boot(); else addEventListener('load', boot, { once: true });
