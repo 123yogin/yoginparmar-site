@@ -489,3 +489,6 @@ html.js .cursor.grow .cursor-l{opacity:1}
   .packet,.beat{display:none}
   .node{animation:none}
 }
+
+/* 7 Dec SEO: FAQ questions are real <h3> headings, styled exactly like the old span */
+.qa summary .qa-q{margin:0;font:inherit;letter-spacing:inherit;line-height:inherit;color:inherit}
