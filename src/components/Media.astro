@@ -5,7 +5,7 @@ const { p, size = 'lg', eager = false } = Astro.props;
 const src = size === 'sm' ? (p.imgSm || p.img) : p.img;
 ---
 {p.img ? (
-  <img class="media__img" src={src} alt={p.alt} width="1600" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />
+  <img class="media__img" src={src} alt={p.alt} width="1600" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager && size === 'lg' ? 'high' : 'low'} />
 ) : p.cover === 'arch' ? (
   <div class="cover cover--arch" role="img" aria-label="Architecture of the clinic platform: users, Cloudflare, an outbound tunnel, the app, the database. Hosting cost: zero dollars a month.">
     <span class="cover__tag mono">Architecture · one line</span>

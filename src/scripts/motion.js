@@ -71,7 +71,7 @@ $$('[data-ba]').forEach((ba) => {
   const r = $('.ba__range', ba);
   ScrollTrigger.create({ trigger: ba, start: 'top 75%', once: true, onEnter: () => {
     const o = { v: 82 };
-    gsap.to(o, { v: 35, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { ba.style.setProperty('--x', o.v + '%'); r.value = o.v; } });
+    gsap.to(o, { v: 52, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { ba.style.setProperty('--x', o.v + '%'); r.value = o.v; } });
   } });
 });
 
@@ -91,6 +91,7 @@ if (finePointer) {
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor]');
     if (t) { label.textContent = t.dataset.cursor; cur.classList.add('big'); } else cur.classList.remove('big');
+    cur.classList.toggle('inv', !!e.target.closest('.teardown, .btn--red, .btn--ink, .pill'));
   });
 
   if (pv) {
