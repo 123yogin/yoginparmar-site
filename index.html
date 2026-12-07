@@ -50,7 +50,7 @@
 <nav class="tabbar" aria-label="Quick links">
   <a href="#signal" data-go>Work</a>
   <a href="#prices" data-go>Prices</a>
-  <a href="#teardown" data-go class="on">Contact</a>
+  <a href="#teardown" data-go>Contact</a>
 </nav>
 
 <main id="main">
@@ -59,6 +59,7 @@
 <section class="hero" id="top" aria-label="Introduction">
   <div class="hero-pin">
     <canvas class="field" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
     <div class="hero-frame" aria-hidden="true">
       <div class="hf-bar"><i></i><i></i><i></i><span class="mono">your-website.com</span></div>
       <img class="hf-shot" src="/img/dailybudget-desktop.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
@@ -118,7 +119,7 @@
   </header>
 
   <div class="cases">
-    <article class="case" id="dailybudget">
+    <article class="case" id="dailybudget" data-label="01 / 04 — DailyBudget">
       <div class="case-meta">
         <p class="mono case-id">S—01 · Product, UI, Android, web</p>
         <h3 class="case-name">DailyBudget</h3>
@@ -139,7 +140,7 @@
       </div>
     </article>
 
-    <article class="case" id="this-site">
+    <article class="case" id="this-site" data-label="02 / 04 — This website">
       <div class="case-meta">
         <p class="mono case-id">S—02 · Redesign</p>
         <h3 class="case-name">This website</h3>
@@ -161,7 +162,7 @@
       </div>
     </article>
 
-    <article class="case" id="clinic">
+    <article class="case" id="clinic" data-label="03 / 04 — Clinic platform">
       <div class="case-meta">
         <p class="mono case-id">S—03 · Full-stack, cloud</p>
         <h3 class="case-name">Veterinary clinic platform</h3>
@@ -186,7 +187,7 @@
       </div>
     </article>
 
-    <article class="case" id="pixel-pet">
+    <article class="case" id="pixel-pet" data-label="04 / 04 — Pixel Pet">
       <div class="case-meta">
         <p class="mono case-id">S—04 · macOS app</p>
         <h3 class="case-name">Pixel Pet</h3>
@@ -199,8 +200,9 @@
         <a class="link mono" href="https://github.com/123yogin/pixel-pet" target="_blank" rel="noopener" data-cursor="Code"><span class="scr">github.com/123yogin/pixel-pet</span> ↗</a>
       </div>
       <div class="case-vis vis-pet">
-        <div class="mac"><div class="hf-bar"><i></i><i></i><i></i><span class="mono">Desktop</span></div>
-          <canvas class="pet" width="320" height="180" aria-label="A small pixel cat walking along a window edge, drawn in code"></canvas>
+        <div class="mac"><div class="hf-bar"><i></i><i></i><i></i><span class="mono">Pixel Pet · running</span></div>
+          <canvas class="pet" width="640" height="360" aria-label="A small pixel cat walking along a window edge, drawn in code"></canvas>
+          <div class="pet-stats mono"><span>CPU idle <b>~0.3%</b></span><span>App size <b>1.5 MB</b></span><span>Permissions <b>0</b></span><span>Network <b>none</b></span></div>
         </div>
       </div>
     </article>

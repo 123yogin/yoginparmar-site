@@ -50,6 +50,7 @@ if (!reduced) {
       const c = seg(p, 0, 0.3);
       copy.style.transform = `translate3d(0,${-c * 22}vh,0)`;
       copy.style.opacity = 1 - c * 1.1;
+      hero.style.setProperty('--veil', 1 - seg(p, 0.05, 0.4));
       foot.style.opacity = 1 - seg(p, 0, 0.1);
       frame.style.setProperty('--fo', seg(p, 0.5, 0.72));
       hero.style.setProperty('--glow', seg(p, 0.3, 0.7) * (1 - 0.6 * seg(p, 0.85, 1)));
@@ -61,8 +62,15 @@ if (!reduced) {
 }
 
 const topEl = $('.top');
-const topBg = () => topEl.classList.toggle('solid', scrollY > hero.offsetHeight - 160);
+const topBg = () => topEl.classList.toggle('solid', scrollY > 20);
 addEventListener('scroll', topBg, { passive: true }); topBg();
+
+/* phone tab bar follows the chapter you are in */
+const tabs = $$('.tabbar a');
+[['#signal', 0], ['#prices', 1], ['#teardown', 2]].forEach(([sel, i]) => {
+  ScrollTrigger.create({ trigger: sel, start: 'top 60%', end: 'bottom 40%',
+    onToggle: (st) => tabs[i] && tabs[i].classList.toggle('on', st.isActive) });
+});
 
 /* ---------- scanline wipe between chapters ---------- */
 const wipe = $('.wipe');
@@ -149,7 +157,7 @@ $$('[data-resolve]').forEach((el) => {
   if (reduced) return;
   gsap.to(el.querySelectorAll('.w'), {
     color: '#ECEAE3', filter: 'blur(0px)', ease: 'none', stagger: 0.05,
-    scrollTrigger: { trigger: el, start: 'top 82%', end: 'center 42%', scrub: 0.5 },
+    scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 42%', scrub: 0.4 },
   });
 });
 
@@ -169,7 +177,7 @@ if (!reduced) {
       const next = cases[i + 1];
       if (!next) return;
       gsap.to(c, { scale: 0.94, '--shade': 0.82, transformOrigin: '50% 0%', ease: 'none',
-        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
+        scrollTrigger: { trigger: next, start: 'top 55%', end: 'top 5%', scrub: true } });
     });
   });
   mm.add('(min-width: 761px)', () => {

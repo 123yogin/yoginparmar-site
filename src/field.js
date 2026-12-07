@@ -38,7 +38,7 @@ void main(){
   vec2 s1 = step(uSafe.xy, pos) * step(pos, uSafe.xy + uSafe.zw);
   vec2 s2 = step(uSafe2.xy, pos) * step(pos, uSafe2.xy + uSafe2.zw);
   float safe = max(s1.x * s1.y, s2.x * s2.y);
-  vA *= mix(1.0, 0.22, safe * (1.0 - p));
+  vA *= mix(1.0, 0.12, safe * (1.0 - p));
 }`;
 
 const FS = `#version 300 es
@@ -86,13 +86,13 @@ function build(fw, fh, target, vw, vh) {
   const out = { t: [], n: [], s: [], c: [], nc: [] };
   for (const [x, y, w, h, kind] of L) {
     // each block is broken as a unit: shifted, rotated, stretched — a misaligned template
-    const bx = R(), by = R() * 0.9 + 0.05, ba = (R() - 0.5) * 1.6, bs = 0.7 + R() * 0.9;
+    const bx = 0.28 + R() * 0.72, by = 0.2 + R() * 0.75, ba = (R() - 0.5) * 1.6, bs = 0.7 + R() * 0.9;
     const cols = Math.max(1, Math.round((w * fw) / tile)), rows = Math.max(1, Math.round((h * fh) / tile));
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const u = (i + 0.5) / cols, v = (j + 0.5) / rows;
       out.t.push(x + u * w, y + v * h);
       let nx, ny;
-      if (R() < 0.38) { nx = R(); ny = R(); } else {
+      if (R() < 0.38) { nx = R() < 0.7 ? 0.3 + R() * 0.7 : R(); ny = 0.12 + R() * 0.88; } else {
         const lx = (u - 0.5) * w * fw * bs, ly = (v - 0.5) * h * fh * bs;
         const c = Math.cos(ba), s = Math.sin(ba);
         nx = bx + (lx * c - ly * s) / vw + (R() - 0.5) * 0.06;
