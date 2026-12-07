@@ -20,10 +20,10 @@ const letters = 'ABCDEFG';
 ---
 <Base title={`${c.name} · Yogin Parmar`} description={c.lede} page="case">
   <article class="case" data-case={c.slug} data-index={i}>
-    <a class="case-back mono" href={`/?at=${i}`} data-back><span aria-hidden="true">←</span> Showroom <kbd>esc</kbd></a>
+    <a class="case-back mono" href={`/?at=${i}`} data-back>Back to the showroom <kbd>esc</kbd></a>
 
     <header class="case-hero">
-      <p class="case-count mono">Case {pad(i + 1)} / {pad(cases.length)} · {c.kind}</p>
+      <p class="case-count mono">Case {pad(i + 1)} of {pad(cases.length)}: {c.kind}</p>
       <h1 class="case-title" data-split>{c.title}</h1>
       <p class="case-lede">{c.lede}</p>
     </header>
@@ -56,7 +56,7 @@ const letters = 'ABCDEFG';
         <div class="row" data-reveal><span class="mono">{letters[j]}</span><span class="row-k">{r.k}</span><span class="row-v">{r.v}</span></div>
       ))}
       {c.links.map((l) => (
-        <a class="row row-link" href={l.href} rel="noopener" data-reveal><span class="mono">{letters[rows.length]}</span><span class="row-k">Link</span><span class="row-v">{l.label} <span aria-hidden="true">↗</span></span></a>
+        <a class="row row-link" href={l.href} rel="noopener" data-reveal><span class="mono">{letters[rows.length]}</span><span class="row-k">Link</span><span class="row-v">{l.label}</span></a>
       ))}
     </section>
 
@@ -77,12 +77,12 @@ const letters = 'ABCDEFG';
 
     <aside class="case-cta" data-reveal>
       <p>Want your website to get this level of care?</p>
-      <a class="btn btn-amber magnetic" href={TEARDOWN_MAIL}>Send my URL for a free teardown</a>
+      <a class="btn btn-amber magnetic" href={TEARDOWN_MAIL}>Get a free teardown</a>
     </aside>
 
     <a class="case-next" href={`/work/${next.slug}/`}>
-      <span class="mono">Next case · {pad(((i + 1) % cases.length) + 1)}</span>
-      <span class="case-next-name">{next.name} <span aria-hidden="true">→</span></span>
+      <span class="mono">Next case, {pad(((i + 1) % cases.length) + 1)} of {pad(cases.length)}</span>
+      <span class="case-next-name">{next.name}</span>
     </a>
   </article>
 </Base>

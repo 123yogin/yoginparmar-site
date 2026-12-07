@@ -6,7 +6,7 @@ import { cases, EMAIL, TEARDOWN_MAIL, HELLO_MAIL } from '../data/work';
 const slabs = [
   ...cases.map((c) => ({ slug: c.slug, name: c.name, kind: c.kind, proof: c.proof, href: `/work/${c.slug}/` })),
   { slug: 'this-site', name: 'This site', kind: 'You are inside it', proof: 'Built by hand with Astro, GSAP and CSS 3D. The numbers on this screen are measured live.', href: '#made' },
-  { slug: 'your-site', name: 'Your site', kind: 'Slot 08 · open', proof: 'Send me your URL. I will send back a short video teardown, free.', href: '#contact' },
+  { slug: 'your-site', name: 'Your site', kind: 'Slot 08, open', proof: 'Send me your URL. I will send back a short video teardown, free.', href: '#contact' },
 ];
 const N = slabs.length;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -18,8 +18,8 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
   preload="/media/dailybudget-phone.webp"
 >
   <!-- ============ THE SHOWROOM ============ -->
-  <section class="showroom" id="work" aria-label="Selected work, interactive showroom" style={`--n:${N}`} data-showroom>
-    <div class="stage">
+  <div class="showroom" id="work" style={`--n:${N}`} data-showroom>
+    <section class="stage" aria-label="Selected work, interactive showroom">
       <div class="room" aria-hidden="true">
         <div class="room-spot"></div>
         <div class="room-floor"></div>
@@ -29,17 +29,17 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
 
       <div class="intro">
         <h1 class="intro-h">
-          <span class="intro-l"><span>Websites people <em>remember,</em></span></span>
-          <span class="intro-l"><span>engineered to never break.</span></span>
+          <span class="intro-l"><span>Websites people remember,</span></span>
+          <span class="intro-l"><span class="h-alt">engineered to never break.</span></span>
         </h1>
-        <p class="intro-book mono"><i class="dot"></i> Now booking · Q1 2027</p>
-        <p class="intro-p">I design and build unique websites and web apps, frontend and UI/UX, on cloud engineering that keeps them fast and secure.</p>
+        <p class="intro-book mono">Now booking Q1 2027</p>
+        <p class="intro-p">I design and build them, then run the cloud they live on.</p>
       </div>
 
       <ol class="arc" data-arc aria-label="Work">
         {slabs.map((s, i) => (
           <li class="slab-wrap" data-i={i} data-far={Math.abs(dOf(i)) >= 2 ? "" : undefined} style={`--d:${dOf(i)};--ad:${Math.abs(dOf(i))};z-index:${100 - Math.abs(dOf(i)) * 10}${Math.abs(dOf(i)) > 3.3 ? ';visibility:hidden' : ''}`}>
-            <a class="slab" href={s.href} data-slab={s.slug} data-proof={s.proof} tabindex={i === 0 ? 0 : -1}>
+            <a class="slab" draggable="false" href={s.href} data-slab={s.slug} data-proof={s.proof} tabindex={i === 0 ? 0 : -1}>
               <span class="slab-top mono"><span>{pad(i + 1)} / {s.kind}</span><span class="rec"><i></i>{s.slug === 'your-site' ? 'idle' : 'live'}</span></span>
               <span class="slab-screen"><Screen slug={s.slug} eager={i === 0} /></span>
               <span class="slab-label"><b>{s.name}</b><span class="sr">. {s.proof}</span></span>
@@ -55,39 +55,37 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
         <p class="cap-enter mono"><span class="k">Enter ↵</span> <span class="hint-desk">to open</span><span class="hint-touch">Tap the screen to open</span></p>
       </div>
 
-      <p class="corner-l mono"><span class="hint-desk">Drag · Scroll · ← →</span><span class="hint-touch">Swipe to browse</span></p>
-      <p class="corner-r mono"><i class="dot"></i> Now booking · Q1 2027</p>
+      <p class="corner-l mono"><span class="hint-desk">Drag, scroll or use the arrow keys</span><span class="hint-touch">Swipe to browse</span></p>
+      <p class="corner-r mono">Now booking Q1 2027</p>
 
       <div class="dial" aria-hidden="true">{slabs.map((_, i) => <i data-dial={i}></i>)}</div>
-    </div>
+    </section>
     <div class="showroom-track" aria-hidden="true"></div>
-  </section>
+  </div>
 
   <!-- ============ OFFER ============ -->
   <section class="sec offer" id="offer" aria-labelledby="offer-h">
-    <p class="eyebrow mono"><span>01</span> What I make</p>
     <h2 id="offer-h" class="statement" data-words>
       Most websites are templates with a logo swapped in. I make the other kind: one idea nobody else has, built so well it feels like an object you can pick up. Then I keep it fast, secure and online.
     </h2>
     <ol class="index">
-      <li class="ix" data-reveal><span class="ix-n mono">A</span><h3 class="ix-h">Design</h3><p class="ix-p">Art direction, UI and UX. One strong idea for your brand, then every screen, state and hover worked out, phones first.</p><span class="ix-tags mono">Art direction · UI · UX · Prototypes</span></li>
-      <li class="ix" data-reveal><span class="ix-n mono">B</span><h3 class="ix-h">Frontend</h3><p class="ix-p">Hand-built with Astro or React. GSAP motion, 3D and WebGL when it earns its place. Accessible and smooth on a mid-range phone.</p><span class="ix-tags mono">Astro · React · GSAP · CSS 3D · WebGL</span></li>
-      <li class="ix" data-reveal><span class="ix-n mono">C</span><h3 class="ix-h">Engineering</h3><p class="ix-p">I am also a DevOps and cloud engineer: hosting, CI/CD, security headers, backups and monitoring. Your site does not fall over after launch.</p><span class="ix-tags mono">Cloud · CI/CD · Security · Uptime</span></li>
+      <li class="ix" data-reveal><span class="ix-n mono">A</span><h3 class="ix-h">Design</h3><p class="ix-p">Art direction, UI and UX. One strong idea for your brand, then every screen, state and hover worked out, phones first.</p><span class="ix-tags mono">Art direction, UI, UX, prototypes</span></li>
+      <li class="ix" data-reveal><span class="ix-n mono">B</span><h3 class="ix-h">Frontend</h3><p class="ix-p">Hand-built with Astro or React. GSAP motion, 3D and WebGL when it earns its place. Accessible and smooth on a mid-range phone.</p><span class="ix-tags mono">Astro, React, GSAP, CSS 3D, WebGL</span></li>
+      <li class="ix" data-reveal><span class="ix-n mono">C</span><h3 class="ix-h">Engineering</h3><p class="ix-p">I am also a DevOps and cloud engineer: hosting, CI/CD, security headers, backups and monitoring. Your site does not fall over after launch.</p><span class="ix-tags mono">Cloud, CI/CD, security, uptime</span></li>
     </ol>
   </section>
 
   <!-- ============ HOW THIS PAGE IS MADE ============ -->
   <section class="sec made" id="made" aria-labelledby="made-h">
-    <p class="eyebrow mono"><span>02</span> How this page is made</p>
     <div class="made-grid">
-      <h2 id="made-h" class="made-h" data-reveal>This page is the proof.<br /><em>Yours can feel like this.</em></h2>
+      <h2 id="made-h" class="made-h" data-reveal>This page is the proof. <span class="h-alt">Yours can feel like this.</span></h2>
       <div class="made-panel" data-reveal>
         <p class="made-note mono">Measured in your browser, just now</p>
         <dl class="made-dl">
-          <div><dt class="mono">Largest paint</dt><dd data-tm="lcp">—</dd></div>
-          <div><dt class="mono">Page weight</dt><dd data-tm="kb">—</dd></div>
-          <div><dt class="mono">Requests</dt><dd data-tm="req">—</dd></div>
-          <div><dt class="mono">Frame rate</dt><dd data-tm="fps">—</dd></div>
+          <div><dt class="mono">Largest paint</dt><dd data-tm="lcp">…</dd></div>
+          <div><dt class="mono">Page weight</dt><dd data-tm="kb">…</dd></div>
+          <div><dt class="mono">Requests</dt><dd data-tm="req">…</dd></div>
+          <div><dt class="mono">Frame rate</dt><dd data-tm="fps">…</dd></div>
         </dl>
         <ul class="made-list mono">
           <li><span>Framework</span><span>Astro, static HTML</span></li>
@@ -104,27 +102,26 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
 
   <!-- PRICES: needs Yogin OK -->
   <section class="sec prices" id="prices" aria-labelledby="prices-h">
-    <p class="eyebrow mono"><span>03</span> Prices</p>
-    <h2 id="prices-h" class="sec-h" data-reveal>Fixed prices. <em>No surprises.</em></h2>
-    <p class="sec-sub" data-reveal>You know the price before we start. Every package includes design, build, launch, hosting setup and 30 days of fixes.</p>
+    <h2 id="prices-h" class="sec-h" data-reveal>Every price is fixed before we start.</h2>
+    <p class="sec-sub" data-reveal>Every package includes design, build, launch, hosting setup and 30 days of fixes.</p>
     <div class="pkgs">
       <div class="pkg-head mono" aria-hidden="true"><span>Package</span><span>What you get</span><span>Time</span><span>Price</span><span></span></div>
       <article class="pkg" data-reveal>
-        <div class="pkg-id"><span class="mono">P—01</span><h3>Launch</h3><p>A new landing page that makes people stop scrolling.</p></div>
+        <div class="pkg-id"><h3>Launch</h3><p>A new landing page that makes people stop scrolling.</p></div>
         <ul class="pkg-list"><li>One page, designed from scratch</li><li>Scroll motion and hover detail</li><li>Perfect on phones</li><li>SEO basics, fast and secure hosting</li><li>2 rounds of changes</li></ul>
         <p class="pkg-time mono"><span>Time</span>~3 weeks</p>
         <p class="pkg-price"><b>$2,500</b><span class="mono">fixed price</span></p>
         <a class="pkg-cta magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Launch package')}`} aria-label="Ask about Launch by email"><span aria-hidden="true">↗</span></a>
       </article>
       <article class="pkg" data-reveal>
-        <div class="pkg-id"><span class="mono">P—02</span><h3>Redesign</h3><p>Your whole website, rebuilt so it finally looks like you.</p></div>
+        <div class="pkg-id"><h3>Redesign</h3><p>Your whole website, rebuilt so it finally looks like you.</p></div>
         <ul class="pkg-list"><li>Up to 8 pages</li><li>Art direction and a design system</li><li>Motion, page transitions, micro-interactions</li><li>Speed and security setup, CI/CD</li><li>3 rounds of changes</li></ul>
         <p class="pkg-time mono"><span>Time</span>~8 weeks</p>
         <p class="pkg-price"><b>$7,500</b><span class="mono">fixed price</span></p>
         <a class="pkg-cta magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Redesign package')}`} aria-label="Ask about Redesign by email"><span aria-hidden="true">↗</span></a>
       </article>
       <article class="pkg" data-reveal>
-        <div class="pkg-id"><span class="mono">P—03</span><h3>Showroom</h3><p>A signature site built around one interactive idea, like this one.</p></div>
+        <div class="pkg-id"><h3>Showroom</h3><p>A signature site built around one interactive idea, like this one.</p></div>
         <ul class="pkg-list"><li>Everything in Redesign, up to 12 pages</li><li>One custom interactive world: 3D, WebGL or a playful interface</li><li>Built to stay fast on phones</li><li>Launch checked page by page</li><li>3 rounds of changes</li></ul>
         <p class="pkg-time mono"><span>Time</span>~10 weeks</p>
         <p class="pkg-price"><b>$12,000</b><span class="mono">fixed price</span></p>
@@ -132,27 +129,25 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
       </article>
     </div>
     <div class="extras" data-reveal>
-      <p><b>Care plan · $400 / month.</b> Hosting, uptime watch, speed checks and small changes, by the person who built it.</p>
+      <p><b>Care plan, $400 a month.</b> Hosting, uptime watch, speed checks and small changes, by the person who built it.</p>
       <p><b>Not sure yet?</b> Send your URL and get a free 5-minute video teardown of your current site.</p>
     </div>
   </section>
 
   <!-- ============ PROCESS ============ -->
   <section class="sec process" aria-labelledby="process-h">
-    <p class="eyebrow mono"><span>04</span> How it goes</p>
-    <h2 id="process-h" class="sec-h" data-reveal>Four steps, <em>one person.</em></h2>
+    <h2 id="process-h" class="sec-h" data-reveal>Four steps, one person.</h2>
     <ol class="steps">
-      <li data-reveal><span class="mono">Step 01</span><h3>Teardown</h3><p>I record a short video going through your current site: what works, what hurts, what is slow. Free.</p></li>
-      <li data-reveal><span class="mono">Step 02</span><h3>The idea</h3><p>I find the one idea only your brand can own and show it as designs for your key screens, phone and desktop.</p></li>
-      <li data-reveal><span class="mono">Step 03</span><h3>Build</h3><p>You get a private preview link that updates as I build, so you watch it come to life and comment as we go.</p></li>
-      <li data-reveal><span class="mono">Step 04</span><h3>Launch &amp; care</h3><p>Hosting, speed and security set up properly. I stay on for fixes, or on a care plan if you want.</p></li>
+      <li data-reveal><h3>Teardown</h3><p>I record a short video going through your current site: what works, what hurts, what is slow. Free.</p></li>
+      <li data-reveal><h3>The idea</h3><p>I find the one idea only your brand can own and show it as designs for your key screens, phone and desktop.</p></li>
+      <li data-reveal><h3>Build</h3><p>You get a private preview link that updates as I build, so you watch it come to life and comment as we go.</p></li>
+      <li data-reveal><h3>Launch &amp; care</h3><p>Hosting, speed and security set up properly. I stay on for fixes, or on a care plan if you want.</p></li>
     </ol>
   </section>
 
   <!-- ============ FAQ ============ -->
   <section class="sec faq" aria-labelledby="faq-h">
-    <p class="eyebrow mono"><span>05</span> Questions</p>
-    <h2 id="faq-h" class="sec-h" data-reveal>Straight answers.</h2>
+    <h2 id="faq-h" class="sec-h" data-reveal>What people ask before they book.</h2>
     <div class="faq-list">
       <details data-reveal><summary>Why a fixed price?</summary><p>Because you should know what you are spending before we start. The scope is agreed up front; if you want something bigger later, we price that part separately.</p></details>
       <details data-reveal><summary>Will a site this animated be slow?</summary><p>No. Motion is the polish, not the weight. This page is static HTML with a small amount of JavaScript, it respects reduced-motion settings, and its real load numbers are shown above.</p></details>
@@ -163,18 +158,17 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
 
   <!-- ============ CONTACT ============ -->
   <section class="sec contact" id="contact" aria-labelledby="contact-h">
-    <p class="eyebrow mono"><span>06</span> Slot 08 is open</p>
-    <h2 id="contact-h" class="contact-h"><span class="ch-l"><span>Is your website</span></span><span class="ch-l"><em>forgettable?</em></span></h2>
-    <p class="contact-p" data-reveal>Send me your URL. I will reply with a short video teardown and an honest idea of what it could become.</p>
+    <h2 id="contact-h" class="contact-h"><span class="ch-l"><span>Is your website</span></span><span class="ch-l"><span class="h-alt">forgettable?</span></span></h2>
+    <p class="contact-p" data-reveal>Slot 08 is open. Send me your URL. I will reply with a short video teardown and an honest idea of what it could become.</p>
     <div class="contact-row" data-reveal>
-      <a class="btn btn-amber btn-xl magnetic" href={TEARDOWN_MAIL}>Send my URL <span aria-hidden="true">→</span></a>
+      <a class="btn btn-amber btn-xl magnetic" href={TEARDOWN_MAIL}>Send my URL</a>
       <button class="btn btn-ghost btn-xl magnetic" type="button" data-copy={EMAIL}><span class="mono">{EMAIL}</span></button>
     </div>
     <footer class="foot mono">
-      <span>© 2026 Yogin Parmar</span>
+      <span><span class="c">©</span> 2026 Yogin Parmar</span>
       <a href="https://github.com/123yogin">GitHub</a>
       <a href={HELLO_MAIL}>Email</a>
-      <span>India · <b data-clock>--:--</b> IST</span>
+      <span>India, <b data-clock>--:--</b> IST</span>
     </footer>
   </section>
 </Base>

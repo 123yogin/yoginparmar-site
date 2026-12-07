@@ -58,7 +58,7 @@ const roles = ['TypeScript reviewer', 'React reviewer', 'Go reviewer', 'Rust rev
 
   {slug === 'oci-assume' && (
     <div class="term">
-      <div class="term-bar"><i></i><i></i><i></i><span>zsh</span></div>
+      <div class="term-bar"><span>zsh</span></div>
       <div class="term-body">
         <p class="t1"><span class="pr">$</span> brew install --cask 123yogin/tap/oci-assume</p>
         <p class="t2 ok">✓ oci-assume installed</p>
@@ -74,7 +74,7 @@ const roles = ['TypeScript reviewer', 'React reviewer', 'Go reviewer', 'Rust rev
   {slug === 'pixel-pet' && (
     <div class="pp">
       <div class="pp-win">
-        <div class="pp-bar"><i></i><i></i><i></i></div>
+        <div class="pp-bar"></div>
         <div class="pp-lines"><b></b><b></b><b></b><b></b></div>
       </div>
       <div class="pp-cat">
@@ -105,10 +105,10 @@ const roles = ['TypeScript reviewer', 'React reviewer', 'Go reviewer', 'Rust rev
         <p class="b6">```</p>
       </div>
       <div class="bl-out">
-        <h4>Shipping on Friday</h4>
+        <p class="bl-h1">Shipping on Friday</p>
         <small>4 min read</small>
         <span class="ln"></span><span class="ln s"></span>
-        <h5>Why caching matters</h5>
+        <p class="bl-h2">Why caching matters</p>
         <code>redis.get('posts')</code>
         <span class="ln"></span><span class="ln s"></span>
       </div>
@@ -120,13 +120,13 @@ const roles = ['TypeScript reviewer', 'React reviewer', 'Go reviewer', 'Rust rev
     <div class="ts">
       <p class="ts-k">Measured in your browser</p>
       <dl>
-        <div><dt>LCP</dt><dd data-tm="lcp">—</dd></div>
-        <div><dt>Page weight</dt><dd data-tm="kb">—</dd></div>
-        <div><dt>Requests</dt><dd data-tm="req">—</dd></div>
-        <div><dt>Frame rate</dt><dd data-tm="fps">—</dd></div>
+        <div><dt>LCP</dt><dd data-tm="lcp">…</dd></div>
+        <div><dt>Page weight</dt><dd data-tm="kb">…</dd></div>
+        <div><dt>Requests</dt><dd data-tm="req">…</dd></div>
+        <div><dt>Frame rate</dt><dd data-tm="fps">…</dd></div>
       </dl>
-      <div class="ts-bars" data-tm="bars">{Array.from({ length: 24 }).map(() => <i></i>)}</div>
-      <p class="ts-foot">0 trackers · 0 cookies</p>
+      <div class="ts-bars" data-tm="bars">{Array.from({ length: 20 }).map(() => <i></i>)}</div>
+      <p class="ts-foot">0 trackers, 0 cookies</p>
     </div>
   )}
 

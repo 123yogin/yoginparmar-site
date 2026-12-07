@@ -135,9 +135,11 @@ onFrame(() => {
     firstFps = false;
     const fps = Math.min(120, Math.round((frames * 1000) / (now - last)));
     frames = 0; last = now;
-    setTm('fps', String(fps));
+    fpsHist.push(fps); if (fpsHist.length > Math.max(bars.length, 8)) fpsHist.shift();
+    // show the settled median of the last 8 seconds, not one sample taken mid-turn
+    const recent = fpsHist.slice(-8).sort((a, b) => a - b);
+    setTm('fps', String(recent[recent.length >> 1]));
     if (bars.length) {
-      fpsHist.push(fps); if (fpsHist.length > bars.length) fpsHist.shift();
       bars.forEach((b, i) => { const v = fpsHist[i - (bars.length - fpsHist.length)]; b.style.transform = `scaleY(${v ? Math.max(0.08, Math.min(1, v / 60)) : 0.08})`; });
     }
   }
@@ -434,6 +436,7 @@ if (show) {
   let sx = 0, sy = 0, sCur = 0, moved = false, axis: '' | 'x' | 'y' = '', vx = 0, lx = 0, lt = 0, pid = -1;
   const per = () => (innerWidth < 860 ? innerWidth * 0.55 : Math.min(420, innerWidth * 0.26));
   stage.style.touchAction = 'pan-y';
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     sx = lx = e.clientX; sy = e.clientY; lt = performance.now(); sCur = cur; moved = false; axis = ''; vx = 0; pid = e.pointerId;
