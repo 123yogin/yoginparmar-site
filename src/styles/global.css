@@ -8,7 +8,7 @@
 
 :root {
   --paper: #F2F1EC; --paper-2: #E8E6DF; --ink: #0D0D0B; --ink-2: #1A1A17;
-  --grey: #5F5E58; --grey-d: #A3A29B; --red: #FF3B1D; --rule: rgba(13,13,11,.16); --rule-d: rgba(242,241,236,.16);
+  --grey: #5F5E58; --grey-d: #A3A29B; --red: #FF3B1D; --red-ink: #C4240A; --rule: rgba(13,13,11,.16); --rule-d: rgba(242,241,236,.16);
   --sans: 'Inter Tight', 'IT-fb', system-ui, sans-serif;
   --serif: 'Instrument Serif', 'IS-fb', Georgia, serif;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -30,7 +30,8 @@ a { color: inherit; }
 .mono { font-family: var(--mono); font-size: 12px; line-height: 1.45; letter-spacing: .02em; text-transform: uppercase; }
 .muted { color: var(--grey); }
 .dark .muted { color: var(--grey-d); }
-.red { color: var(--red); }
+.red { color: var(--red-ink); }
+.dark .red { color: var(--red); }
 .s { font-family: var(--serif); font-weight: 400; text-transform: uppercase; letter-spacing: -.01em; }
 .b { font-family: var(--sans); font-weight: 860; text-transform: uppercase; letter-spacing: -.045em; }
 .dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%; background: var(--red); margin-right: .5em; vertical-align: .02em; }
@@ -66,7 +67,7 @@ a { color: inherit; }
 /* ---------- hero ---------- */
 .hero { padding: 120px var(--m) 0; position: relative; }
 .hero__label { text-align: center; font: 600 15px/1 var(--sans); text-transform: uppercase; letter-spacing: -.01em; margin: 0 0 clamp(28px, 4vw, 56px); }
-.hero__label span { color: var(--red); }
+.hero__label span { color: var(--red-ink); }
 .hl { line-height: .84; }
 .hl .s { font-size: 1.04em; }
 .hl--desk { font-size: 9.45vw; }
@@ -101,7 +102,7 @@ a { color: inherit; }
 .statement__k { grid-column: 1 / 3; margin: .7em 0 0; color: var(--grey); }
 .dark .statement__k { color: var(--grey-d); }
 .statement__t { grid-column: 3 / 12; margin: 0; font: 400 clamp(32px, 4.3vw, 66px)/1.04 var(--serif); letter-spacing: -.01em; text-indent: 2.2em; }
-.motion .statement__t span { opacity: .14; }
+.motion .statement__t span { color: #84837C; }
 
 /* ---------- section heads ---------- */
 .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 0 var(--m) 18px; border-bottom: 1px solid var(--rule); }
@@ -212,7 +213,7 @@ a { color: inherit; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
 .steps li { padding: 28px var(--m) 0; border-right: 1px solid var(--rule); min-height: 280px; }
 .steps li:last-child { border-right: 0; }
-.steps .mono { color: var(--red); font-size: 13px; }
+.steps .mono { color: var(--red-ink); font-size: 13px; }
 .steps h3 { font: 860 clamp(28px, 2.6vw, 40px)/.95 var(--sans); letter-spacing: -.045em; text-transform: uppercase; margin: 60px 0 14px; }
 .steps p { margin: 0; color: var(--grey); font-size: 16px; max-width: 30ch; }
 
@@ -289,7 +290,7 @@ a { color: inherit; }
 .case__list, .case__res { grid-column: 4 / 13; list-style: none; margin: 0; padding: 0; }
 .case__list li { display: grid; grid-template-columns: 60px 1fr; gap: 12px; padding: 20px 0; border-top: 1px solid var(--rule); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.35; }
 .case__list li p { margin: 0; max-width: 40em; }
-.case__list .mono { color: var(--red); padding-top: .4em; }
+.case__list .mono { color: var(--red-ink); padding-top: .4em; }
 .case__res li { font: 860 clamp(26px, 3vw, 48px)/1 var(--sans); letter-spacing: -.04em; padding: 22px 0; border-top: 1px solid var(--rule); }
 .case__cta { padding: clamp(80px, 10vw, 150px) var(--m); display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
 .case__ctaT { margin: 0; font-size: clamp(40px, 6vw, 96px); line-height: .86; max-width: 12em; }
@@ -392,3 +393,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+/* starting state of the scroll wipe, so the motion bundle loading late does not jump */
+.motion [data-hero-media] > :first-child { clip-path: inset(0% 22% 0% 22%); }
+@media (max-width: 900px) { .motion [data-hero-media] > :first-child { clip-path: inset(0% 8% 0% 8%); } }

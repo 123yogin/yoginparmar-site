@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yoginparmar.pages.dev/sitemap.xml
