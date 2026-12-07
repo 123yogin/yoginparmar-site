@@ -1,15 +1,13 @@
-# yoginparmar-site
+# yoginparmar-site — direction B "Swiss Editorial"
 
-Source for Yogin Parmar's portfolio site (yoginparmar.pages.dev).
-
-Plain HTML and CSS, built by a zero-dependency Node script.
+Astro (static) + GSAP ScrollTrigger + Lenis. Fonts self-hosted (Inter Tight, Instrument Serif, Geist Mono — all OFL).
 
 ```sh
-node build.mjs        # writes dist/
-npx wrangler pages deploy dist --project-name yoginparmar
+npm install
+npm run build      # astro build + keeps the "needs Yogin OK" HTML comments
+npx --yes wrangler@4.40.0 pages deploy dist --project-name yoginparmar --branch preview-b --commit-dirty=true
 ```
 
-- `src/content.mjs`: every word on the site
-- `src/assets/style.css`: the design (light and dark)
-- `src/public/`: favicon, OG image, `_headers`
-- `tools/og.html`: source for the OpenGraph image
+- `src/data/work.js`: every project fact (checked against GitHub / live sites)
+- `src/pages/index.astro`: home; `src/pages/work/[slug].astro`: case pages
+- `src/styles/global.css`, `src/scripts/main.js`: design and motion

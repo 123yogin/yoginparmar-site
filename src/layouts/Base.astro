@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description: string; path?: string; }
+const { title, description, path = '/' } = Astro.props;
+const canonical = new URL(path, Astro.site).toString();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#F2F1EC" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL('/img/og.png', Astro.site).toString()} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (function(){var d=document.documentElement;d.classList.add('js');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');
+    try{var t=sessionStorage.getItem('tp');if(t){d.classList.add('tp-in');d.dataset.tp=t;}}catch(e){}})();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Person', name: 'Yogin Parmar',
+    jobTitle: 'Website designer and frontend engineer', email: 'mailto:yoginparmar.work@gmail.com',
+    url: 'https://yoginparmar.pages.dev', sameAs: ['https://github.com/123yogin'],
+  })} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="tp" aria-hidden="true"><div class="tp__in"><span class="tp__no mono"></span><span class="tp__name"></span></div></div>
+  <div class="cursor" aria-hidden="true"><span>View</span></div>
+
+  <header class="top">
+    <div class="tele mono" aria-label="Live facts about this page">
+      <a class="tele__name" href="/" data-tp="Index" data-tpno="Y—P">Yogin Parmar</a>
+      <span class="tele__item tele__role">Website design &amp; frontend</span>
+      <span class="tele__item tele__clock">Gandhinagar <b data-clock>--:--</b> IST</span>
+      <span class="tele__item tele__lcp">LCP <b data-lcp>…</b></span>
+      <span class="tele__item tele__kb">Page <b data-kb>…</b></span>
+      <span class="tele__item tele__book"><i class="dot"></i>Booking <b>Feb ’27</b></span>
+    </div>
+    <nav class="nav mono" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/#lab">Lab</a>
+      <a href="/#offer">Prices</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <a class="pill" href="/#contact" data-magnetic><span>Let’s talk</span><i aria-hidden="true">↗</i></a>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="foot mono">
+    <div class="foot__row">
+      <span>© 2026 Yogin Parmar</span>
+      <span>Gandhinagar, India · <b data-clock>--:--</b> IST</span>
+      <a href="https://github.com/123yogin" rel="me">GitHub ↗</a>
+      <a href="mailto:yoginparmar.work@gmail.com">yoginparmar.work@gmail.com</a>
+    </div>
+    <div class="foot__row foot__small">
+      <span>Built with Astro, GSAP and Lenis. Three fonts, no tracking, no cookies. Hosted on Cloudflare Pages for $0 a month.</span>
+      <a href="#main" class="totop">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/main.js';
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+---
+// Real screenshot when we have one, otherwise a typographic cover built from true facts.
+interface Props { p: any; size?: 'sm' | 'lg'; eager?: boolean; }
+const { p, size = 'lg', eager = false } = Astro.props;
+const src = size === 'sm' ? (p.imgSm || p.img) : p.img;
+---
+{p.img ? (
+  <img class="media__img" src={src} alt={p.alt} width="1600" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />
+) : p.cover === 'arch' ? (
+  <div class="cover cover--arch" role="img" aria-label="Architecture of the clinic platform: users, Cloudflare, an outbound tunnel, the app, the database. Hosting cost: zero dollars a month.">
+    <span class="cover__tag mono">Architecture · one line</span>
+    <span class="cover__big">$0<small>/mo</small></span>
+    <span class="cover__flow mono"><b>Users</b> → Cloudflare → Tunnel → Caddy → <b>React + Django</b> → Postgres</span>
+    <span class="cover__foot mono"><span>17 models</span><span>~40 endpoints</span><span>22 screens</span></span>
+  </div>
+) : p.cover === 'pixel' ? (
+  <div class="cover cover--pixel" role="img" aria-label="Pixel Pet facts: 1.5 megabyte app, zero permissions, zero image files.">
+    <span class="cover__tag mono">macOS · Swift 6</span>
+    <span class="cover__grid" aria-hidden="true">{Array.from({ length: 48 }).map((_, i) => <i style={`--d:${(i * 37) % 11}`}></i>)}</span>
+    <span class="cover__big">1.5<small>MB</small></span>
+    <span class="cover__foot mono"><span>0 permissions</span><span>0 image files</span><span>229 tests</span></span>
+  </div>
+) : p.cover === 'agency' ? (
+  <div class="cover cover--agency" role="img" aria-label="The Agency: 63 agents, 74 skills, 42 MCP servers.">
+    <span class="cover__tag mono">17 plugins</span>
+    <span class="cover__stack"><span><b>63</b><em>agents</em></span><span><b>74</b><em>skills</em></span><span><b>42</b><em>MCP servers</em></span></span>
+    <span class="cover__foot mono"><span>~8,000 files read</span><span>one standard</span></span>
+  </div>
+) : (
+  <div class="cover cover--blog" role="img" aria-label="Blog platform: search, editor, RSS and share cards.">
+    <span class="cover__tag mono">React · Express · Postgres</span>
+    <span class="cover__serif">Read<em>.</em> Write<em>.</em> Share<em>.</em></span>
+    <span class="cover__foot mono"><span>RSS</span><span>Sitemap</span><span>JSON-LD</span><span>S3 · SES · SNS</span></span>
+  </div>
+)}

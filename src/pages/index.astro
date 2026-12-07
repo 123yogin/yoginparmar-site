@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import { work } from '../data/work.js';
+
+const W = (t: string, cls: string, i: number) => ({ t, cls, i });
+// Desktop: 3 justified lines. Phone: 6 justified lines. Same sentence.
+const desk = [
+  [W('●', 'dotw', 0), W('I', 's', 1), W('design', 's', 2), W('&', 's', 3), W('build', 'b', 4)],
+  [W('websites', 'b', 5), W('that', 's', 6), W('make', 's', 7)],
+  [W('people', 's', 8), W('stop', 'b r', 9), W('scrolling', 's', 10)],
+];
+const phone = [
+  [W('●', 'dotw', 0), W('I', 's', 1), W('design', 's', 2)],
+  [W('&', 's', 3), W('build', 'b', 4)],
+  [W('websites', 'b', 5)],
+  [W('that', 's', 6), W('make', 's', 7)],
+  [W('people', 's', 8), W('stop', 'b r', 9)],
+  [W('scrolling', 's', 10), W('↓', 'arr', 11)],
+];
+const statement = 'Most websites look like the template they started from. Yours should look like nobody else’s, load before your visitor blinks, and keep working while you sleep. That is the whole job.'.split(' ');
+
+const faqs = [
+  ['How much does a website cost?', 'Prices are fixed and written above: $2,500 for a landing page, $7,500 for a full redesign of up to 8 pages, $400 a month for care. You get the exact number in writing before anything starts. No hourly billing.'],
+  ['How long does it take?', 'A landing page takes 2 to 3 weeks. A full redesign takes 6 to 8 weeks. You get a private preview link from the first week, so you see it grow instead of waiting for a big reveal.'],
+  ['What do you need from me?', 'Your current site, what you sell, who buys it, and one hour for a kickoff call. I write a first draft of the words with you; you never start from a blank page.'],
+  ['What do you build with?', 'Hand-written code: Astro, React or Next.js, with GSAP for motion. No page-builder themes. If your team needs to edit pages, I connect a simple editor so you can change words and images without me.'],
+  ['Will it be fast?', 'Speed is part of the design, not a fix at the end. This page shows its own load time at the top, measured in your browser right now. Your site gets the same check before every launch.'],
+  ['Who looks after it after launch?', 'I do, if you want. Hosting, backups, uptime checks, security updates and small changes are in the care plan. I also work as a DevOps and cloud engineer, so the boring part is in good hands.'],
+  ['Where are you based?', 'Gandhinagar, India (IST, UTC+5:30). I work with clients anywhere, mostly in writing, with calls when they help.'],
+];
+---
+<Base title="Yogin Parmar — I design & build websites that make people stop scrolling" description="Independent designer and frontend engineer. Unique, fast websites and web apps, with the engineering underneath that keeps them running. Fixed prices.">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero__label"><span>(</span> Independent designer · frontend engineer <span>)</span></p>
+    <h1 id="hero-title" class="sr-only">I design and build websites that make people stop scrolling.</h1>
+    <div class="hl hl--desk" aria-hidden="true">
+      {desk.map((line) => (
+        <div class="hl__line">{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
+      ))}
+    </div>
+    <div class="hl hl--phone" aria-hidden="true">
+      {phone.map((line) => (
+        <div class="hl__line">{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
+      ))}
+    </div>
+    <div class="hero__row">
+      <p class="hero__loc mono">Gandhinagar, India<br />Working worldwide</p>
+      <p class="hero__sub">Websites and web apps for brands that have outgrown their template. Designed to be remembered, engineered to load fast and never break.</p>
+      <div class="hero__cta">
+        <a class="btn btn--ink" href="#contact" data-magnetic><span>Book a free teardown</span></a>
+        <a class="link mono" href="#work">See the work ↓</a>
+      </div>
+    </div>
+    <figure class="hero__media" data-hero-media>
+      <a href="/work/dailybudget/" data-tp="DailyBudget" data-tpno="Y—01" data-cursor="View" class="hero__mediaLink">
+        <picture>
+          <source media="(max-width: 700px)" srcset="/img/dailybudget-phone.webp" />
+          <img src="/img/dailybudget-1600.webp" srcset="/img/dailybudget-800.webp 800w, /img/dailybudget-1600.webp 1600w" sizes="(max-width: 700px) 100vw, 95vw" alt="The DailyBudget website: a dark page with a large ring showing ₹1,400 you can spend today." width="1600" height="1000" loading="lazy" decoding="async" />
+        </picture>
+      </a>
+      <figcaption class="mono"><span>Y—01</span><span>DailyBudget — product, website and Android app</span><span class="red">No INTERNET permission. On purpose.</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="statement" aria-label="What I do">
+    <p class="mono statement__k">(01) The job</p>
+    <p class="statement__t" data-words>{statement.map((w) => <span>{w} </span>)}</p>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="work" aria-labelledby="work-h">
+    <div class="sec-head">
+      <h2 id="work-h" class="sec-title"><span class="b">Selected</span> <span class="s">work</span></h2>
+      <p class="mono sec-count">(06) Products, a client platform, open source</p>
+    </div>
+    <div class="work__cols mono" aria-hidden="true"><span>No.</span><span>Project</span><span>Scope</span><span>Proof</span></div>
+    <ol class="work__list">
+      {work.map((p, i) => (
+        <li class="row" data-row={i}>
+          <a href={`/work/${p.slug}/`} class="row__a" data-tp={p.name} data-tpno={`Y—${p.no}`} data-cursor="View">
+            <span class="row__no mono">Y—{p.no}</span>
+            <span class="row__name">{p.name}</span>
+            <span class="row__scope mono">{p.kind}<br /><span class="muted">{p.scope.join(' · ')}</span></span>
+            <span class="row__proof">{p.proof}</span>
+            <span class="row__thumb"><Media p={p} size="sm" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="preview" aria-hidden="true">
+      {work.map((p, i) => <div class="preview__item" data-pv={i}><Media p={p} size="sm" /></div>)}
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section id="lab" class="lab dark" aria-labelledby="lab-h">
+    <div class="sec-head">
+      <h2 id="lab-h" class="sec-title"><span class="s">Redesign</span> <span class="b">lab</span></h2>
+      <p class="mono sec-count">(02) Client zero: me</p>
+    </div>
+    <div class="lab__grid">
+      <div class="lab__text">
+        <p class="lab__lead">My last site was clean, polite and forgettable. It looked like a template, so I threw it away. Drag the line to compare.</p>
+        <dl class="lab__dl mono">
+          <div><dt>Before</dt><dd>Text in a narrow column. No work on the first screen. Nothing moved. It sold the wrong thing.</dd></div>
+          <div><dt>After</dt><dd>Type from edge to edge. Real work in the first scroll. Motion with a reason. Still loads fast on a phone.</dd></div>
+        </dl>
+        <p class="lab__note">I do the same to your site: first a free 5-minute video teardown, then a redesign if it makes sense.</p>
+      </div>
+      <div class="ba" data-ba style="--x:50%">
+        <img class="ba__after" src="/img/after-this-site.webp" alt="After: this site, with a huge edge-to-edge headline." width="1200" height="750" loading="lazy" decoding="async" />
+        <div class="ba__before"><img src="/img/before-old-site.webp" alt="Before: the old site, a small serif headline in a narrow cream column." width="1200" height="750" loading="lazy" decoding="async" /></div>
+        <span class="ba__tag ba__tag--l mono">After</span><span class="ba__tag ba__tag--r mono">Before</span>
+        <span class="ba__line" aria-hidden="true"><i>↔</i></span>
+        <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Compare the new site (left) with the old site (right)" />
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFER -->
+    <section id="offer" class="offer" aria-labelledby="offer-h">
+    <div class="sec-head">
+      <h2 id="offer-h" class="sec-title"><span class="b">Fixed</span> <span class="s">prices</span></h2>
+      <p class="mono sec-count">(03) No hourly billing. The number is written before we start.</p>
+    </div>
+    <a class="teardown" href="mailto:yoginparmar.work@gmail.com?subject=Teardown%20request&body=My%20website%3A%20" data-cursor="Send">
+      <span class="mono teardown__k">Free · start here</span>
+      <span class="teardown__t"><span class="s">Send me your URL.</span> <span class="b">Get a 5-minute video teardown.</span></span>
+      <span class="mono teardown__go">What is costing you trust, speed and leads, recorded on video →</span>
+    </a>
+    <div class="plans">
+      <article class="plan" data-reveal>
+        <p class="plan__no mono">P—01</p>
+        <h3 class="plan__name">Landing page</h3>
+        <p class="plan__price"><span>$2,500</span></p>
+        <p class="plan__time mono">2–3 weeks · fixed</p>
+        <ul class="plan__list">
+          <li>One page, designed from scratch for your brand</li>
+          <li>Copy written with you, not lorem ipsum</li>
+          <li>Motion, phone layout, accessibility</li>
+          <li>Fast hosting set up on your domain</li>
+        </ul>
+        <a class="btn btn--line" href="mailto:yoginparmar.work@gmail.com?subject=Landing%20page" data-magnetic><span>Start a landing page</span></a>
+      </article>
+      <article class="plan plan--main" data-reveal>
+        <p class="plan__no mono">P—02 · most asked</p>
+        <h3 class="plan__name">Website redesign</h3>
+        <p class="plan__price"><span>$7,500</span></p>
+        <p class="plan__time mono">6–8 weeks · up to 8 pages · fixed</p>
+        <ul class="plan__list">
+          <li>A visual direction nobody else has</li>
+          <li>Every page designed and built by hand</li>
+          <li>An editor so your team can change words and images</li>
+          <li>Speed, SEO basics and redirects from your old site</li>
+          <li>Two weeks of fixes after launch, included</li>
+        </ul>
+        <a class="btn btn--red" href="mailto:yoginparmar.work@gmail.com?subject=Website%20redesign" data-magnetic><span>Redesign my website</span></a>
+      </article>
+      <article class="plan" data-reveal>
+        <p class="plan__no mono">P—03</p>
+        <h3 class="plan__name">Care</h3>
+        <p class="plan__price"><span>$400</span><small>/month</small></p>
+        <p class="plan__time mono">Monthly · after launch</p>
+        <ul class="plan__list">
+          <li>Hosting, backups and security updates</li>
+          <li>Uptime and speed checks, with alerts to me</li>
+          <li>Small changes: up to 4 hours a month</li>
+          <li>One short report a month, in plain words</li>
+        </ul>
+        <a class="btn btn--line" href="mailto:yoginparmar.work@gmail.com?subject=Care%20plan" data-magnetic><span>Ask about care</span></a>
+      </article>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process" aria-labelledby="proc-h">
+    <div class="sec-head">
+      <h2 id="proc-h" class="sec-title"><span class="s">How it</span> <span class="b">works</span></h2>
+      <p class="mono sec-count">(04) Four steps, one person</p>
+    </div>
+    <ol class="steps">
+      <li data-reveal><span class="mono">01</span><h3>Teardown</h3><p>I go through your site like a new visitor and record what I see: where it loses trust, where it is slow, what it fails to say.</p></li>
+      <li data-reveal><span class="mono">02</span><h3>Direction</h3><p>Two visual directions built from your brand, not from a template. You pick one. We agree on the words.</p></li>
+      <li data-reveal><span class="mono">03</span><h3>Build</h3><p>I design and code every page. You get a private preview link from week one and see it grow.</p></li>
+      <li data-reveal><span class="mono">04</span><h3>Launch &amp; care</h3><p>Launch with redirects, speed checks and backups in place. Then I stay on call if you want me to.</p></li>
+    </ol>
+  </section>
+
+  <!-- ENGINEERING -->
+  <section class="eng dark" aria-labelledby="eng-h">
+    <div class="eng__grid">
+      <div>
+        <p class="mono statement__k">(05) Under the surface</p>
+        <h2 id="eng-h" class="eng__title"><span class="s">And it</span> <span class="b">never</span> <span class="b">breaks.</span></h2>
+        <p class="eng__p">I am also a DevOps and cloud engineer. The parts nobody sees are built with the same care: hosting on a global edge network, a preview for every change, checks before every deploy, backups, and alerts that wake me up, not you.</p>
+      </div>
+      <div class="meter mono" aria-label="Live numbers for this page, measured in your browser">
+        <p class="meter__k">This page, measured in your browser now</p>
+        <div class="meter__row"><span>Largest paint</span><b data-lcp>…</b></div>
+        <div class="meter__row"><span>Transferred</span><b data-kb>…</b></div>
+        <div class="meter__row"><span>Requests</span><b data-req>…</b></div>
+        <div class="meter__row"><span>Frames per second</span><b data-fps>…</b></div>
+        <div class="meter__row"><span>Trackers &amp; cookies</span><b>0</b></div>
+        <div class="meter__row"><span>Hosting cost</span><b>$0 / month</b></div>
+      </div>
+    </div>
+    <a class="eng__shot" href="https://showcase.dailybudget.dpdns.org" data-cursor="Open">
+      <img src="/img/showcase.webp" alt="A live service status page: all systems operational, with version, commit and deploy time." width="1200" height="750" loading="lazy" decoding="async" />
+      <span class="mono">A live status page I run on Kubernetes: every change ships through CI and Argo CD ↗</span>
+    </a>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq" aria-labelledby="faq-h">
+    <div class="sec-head">
+      <h2 id="faq-h" class="sec-title"><span class="b">Questions</span></h2>
+      <p class="mono sec-count">(06) Asked before you ask</p>
+    </div>
+    <div class="faq__list">
+      {faqs.map(([q, a], i) => (
+        <details class="qa" name="faq">
+          <summary><span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="qa__q">{q}</span><i aria-hidden="true"></i></summary>
+          <div class="qa__a"><p>{a}</p></div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section id="contact" class="close dark" aria-labelledby="close-h">
+    <h2 id="close-h" class="close__t">
+      <span class="hl__line"><span class="s">Has</span> <span class="s">your</span> <span class="b">website</span></span>
+      <span class="hl__line"><span class="s">stopped</span> <span class="b">working</span></span>
+      <span class="hl__line"><span class="s">for</span> <span class="b r">you?</span></span>
+    </h2>
+    <div class="close__row">
+      <p class="close__p">Tell me what you sell and send your URL. You get an honest answer, even if the answer is “keep what you have”.</p>
+      <a class="close__mail" href="mailto:yoginparmar.work@gmail.com?subject=New%20website" data-magnetic data-cursor="Write"><span>yoginparmar.work@gmail.com</span></a>
+      <p class="mono close__av"><i class="dot"></i> Booking projects from February 2027</p>
+    </div>
+  </section>
+</Base>
