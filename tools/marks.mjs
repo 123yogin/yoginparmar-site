@@ -1,0 +1,12 @@
+import { createRequire } from 'module';
+const require = createRequire('/home/ubuntu/hq-testtools/');
+const { chromium } = require('playwright');
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+const cdp = await ctx.newCDPSession(p);
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+await p.goto(process.argv[2], { waitUntil: 'load' });
+await p.waitForTimeout(2000);
+console.log(await p.evaluate(() => performance.getEntriesByType('mark').map((m) => m.name + '@' + Math.round(m.startTime)).join('  ')));
+await b.close();

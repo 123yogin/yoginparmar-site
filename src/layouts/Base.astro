@@ -28,6 +28,7 @@ const h = (hash: string) => (onHome ? hash : '/' + hash);
     <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/departure-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
     {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yogin Parmar', jobTitle: 'Website designer and frontend engineer', email: 'mailto:' + EMAIL, url: site, sameAs: ['https://github.com/123yogin'] })} />
@@ -36,7 +37,7 @@ const h = (hash: string) => (onHome ? hash : '/' + hash);
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="hud-top">
-      <a class="brand" href="/" aria-label="Yogin Parmar, home">
+      <a class="brand" href="/">
         <span class="brand-name">Yogin Parmar</span>
         <span class="brand-role mono">Website design &amp; frontend</span>
       </a>
@@ -50,7 +51,7 @@ const h = (hash: string) => (onHome ? hash : '/' + hash);
         <a href={h('#work')} class="nav-l">Work</a>
         <a href={h('#prices')} class="nav-l">Prices</a>
         <a href={h('#contact')} class="nav-l">Contact</a>
-        <button class="kbtn mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="Open command menu">
+        <button class="kbtn mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="⌘K command menu">
           <span class="kbtn-k">⌘K</span>
         </button>
       </nav>
@@ -64,7 +65,7 @@ const h = (hash: string) => (onHome ? hash : '/' + hash);
       <a href={h('#work')}>Work</a>
       <a href={h('#prices')}>Prices</a>
       <a href={h('#contact')} class="tab-cta">Contact</a>
-      <button type="button" data-cmdk-open aria-label="Open command menu">⌘</button>
+      <button type="button" data-cmdk-open aria-label="⌘ command menu">⌘</button>
     </nav>
 
     <dialog class="cmdk" aria-label="Command menu">

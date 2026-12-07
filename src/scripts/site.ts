@@ -35,6 +35,11 @@ const markScrolled = () => {
 addEventListener('scroll', markScrolled, { passive: true });
 markScrolled();
 
+/* start the looping screen demos once the page has settled (keeps first load light) */
+const goLive = () => document.body.classList.add('is-live');
+addEventListener('load', () => setTimeout(goLive, 1800), { once: true });
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => addEventListener(ev, goLive, { once: true, passive: true }));
+
 /* ---------------- toast + copy ---------------- */
 const toast = $('.toast');
 let toastT = 0;
@@ -52,15 +57,15 @@ const copy = async (text: string) => {
 $$('[data-copy]').forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => copy(b.dataset.copy!)));
 
 /* ---------------- clock (India) ---------------- */
-const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-const fmtShort = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+// India has no daylight saving: IST is always UTC+05:30, so no Intl time-zone data is needed.
+const ist = () => new Date(Date.now() + 19800000).toISOString().slice(11, 19);
 const clocks = $$('[data-clock]');
-const tick = () => clocks.forEach((c) => (c.textContent = c.closest('.foot') ? fmtShort.format(new Date()) : fmt.format(new Date())));
+const tick = () => { const t = ist(); clocks.forEach((c) => { const v = c.closest('.foot') ? t.slice(0, 5) : t; if (c.textContent !== v) c.textContent = v; }); };
 tick();
 setInterval(tick, 1000);
 
 /* ---------------- live telemetry (real numbers from this browser) ---------------- */
-const setTm = (k: string, v: string) => $$(`[data-tm="${k}"]`).forEach((e) => (e.textContent = v));
+const setTm = (k: string, v: string) => $$(`[data-tm="${k}"]`).forEach((e) => { if (e.textContent !== v) e.textContent = v; });
 try {
   new PerformanceObserver((list) => {
     const e = list.getEntries().at(-1);
@@ -82,12 +87,12 @@ const fpsHist: number[] = [];
 gsap.ticker.add(() => {
   frames++;
   const now = performance.now();
-  if (now - last >= 500) {
+  if (now - last >= 1000) {
     const fps = Math.min(120, Math.round((frames * 1000) / (now - last)));
     frames = 0; last = now;
     setTm('fps', String(fps));
     fpsHist.push(fps); if (fpsHist.length > bars.length) fpsHist.shift();
-    bars.forEach((b, i) => { const v = fpsHist[i - (bars.length - fpsHist.length)]; b.style.height = v ? Math.max(8, (v / 60) * 100) + '%' : '8%'; });
+    bars.forEach((b, i) => { const v = fpsHist[i - (bars.length - fpsHist.length)]; b.style.transform = `scaleY(${v ? Math.max(0.08, Math.min(1, v / 60)) : 0.08})`; });
   }
 });
 
@@ -173,19 +178,27 @@ if (finePointer && !reduce) {
 }
 
 /* ---------------- reveals ---------------- */
-if (!reduce) {
-  $$('[data-reveal]').forEach((el) => {
-    gsap.from(el, { y: 48, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-  });
-  $$('[data-words]').forEach((el) => {
+// Cheap reveals: IntersectionObserver + CSS transitions (no per-element ScrollTrigger cost at load).
+if (!reduce && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -8% 0px' });
+  $$('[data-reveal], .contact-h').forEach((el) => io.observe(el));
+  // the word-by-word statement scrub is only built when it comes near
+  const lazy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    lazy.unobserve(e.target);
+    const el = e.target as HTMLElement;
     const words = el.textContent!.trim().split(/\s+/);
     el.setAttribute('aria-label', words.join(' '));
     el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
-    gsap.fromTo($$('.w', el), { opacity: 0.14 }, { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-  });
-  $$('.contact-h .ch-l > *').forEach((el, i) => {
-    gsap.from(el, { yPercent: 110, duration: 1.3, ease: 'expo.out', delay: i * 0.08, scrollTrigger: { trigger: '.contact-h', start: 'top 85%', once: true } });
-  });
+    gsap.fromTo($$('.w', el), { color: '#76767e' }, { color: '#ededef', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+  }), { rootMargin: '400px 0px' });
+  $$('[data-words]').forEach((el) => lazy.observe(el));
+} else {
+  $$('[data-reveal], .contact-h').forEach((el) => el.classList.add('in'));
 }
 
 /* ---------------- showroom ---------------- */
@@ -229,8 +242,6 @@ if (show) {
     wraps.forEach((w, j) => w.classList.toggle('is-active', j === i));
     slabs.forEach((s, j) => {
       s.tabIndex = j === i ? 0 : -1;
-      const scr = $('.slab-screen', s) as HTMLElement;
-      scr.style.viewTransitionName = j === i ? 'slab-screen' : '';
       s.toggleAttribute('data-cursor', j === i);
       if (j === i) s.dataset.cursor = 'Open'; else delete s.dataset.cursor;
     });
@@ -268,9 +279,9 @@ if (show) {
 
   // entrance: the arc spins into place
   if (at >= 0) { target = cur = at; }
-  else if (!reduce) { cur = -0.9; }
+  else if (!reduce && innerWidth > 860) { cur = -0.9; }
   render();
-  if (!reduce && at < 0) gsap.from(arc, { y: 70, duration: 1.4, ease: 'expo.out' });
+  if (!reduce && at < 0 && innerWidth > 860) gsap.from(arc, { y: 70, duration: 1.4, ease: 'expo.out' });
   if (at >= 0) requestAnimationFrame(() => { measure(); scrollToY(yOf(at), true); target = cur = at; render(); });
 
   let lastT = performance.now();
@@ -310,11 +321,14 @@ if (show) {
     const a = slabs[i];
     const href = a.getAttribute('href')!;
     if (href.startsWith('#')) { const t = $(href); if (t) scrollToEl(t); return; }
-    const vt = 'onpagereveal' in window || CSS.supports('view-transition-name: none');
-    if (reduce || vt) { location.href = href; return; }
-    gsap.to(wraps[i], { scale: 1.6, duration: 0.45, ease: 'power3.in' });
-    gsap.to('.stage > :not(.arc)', { autoAlpha: 0, duration: 0.3 });
-    setTimeout(() => (location.href = href), 380);
+    if (reduce) { location.href = href; return; }
+    // zoom into the screen: the slab grows to fill the viewport, the room goes dark, then we navigate
+    const r = slabs[i].getBoundingClientRect();
+    const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.08;
+    document.documentElement.classList.add('zooming');
+    gsap.to('.stage > :not(.arc), .hud-top, .tabbar', { autoAlpha: 0, duration: 0.25 });
+    gsap.to(shades.filter((_, j) => j !== i), { opacity: 1, duration: 0.3 });
+    gsap.to(slabs[i], { scale: k, y: innerHeight / 2 - (r.top + r.height / 2), duration: 0.7, ease: 'expo.in', onComplete: () => { location.href = href; } });
   };
 
   // drag / swipe (horizontal), vertical stays native scroll
@@ -381,7 +395,7 @@ if (show) {
   }
 
   addEventListener('resize', () => { geom(); measure(); render(); });
-  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) { gsap.set('.stage > *', { clearProps: 'opacity,visibility' }); gsap.set(wraps, { scale: 1 }); } });
+  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) { gsap.set('.stage > *, .hud-top, .tabbar', { clearProps: 'opacity,visibility' }); gsap.set(slabs, { clearProps: 'transform' }); document.documentElement.classList.remove('zooming'); render(); } });
   void st;
 }
 
@@ -389,10 +403,29 @@ if (show) {
 const casePage = $('[data-case]');
 if (casePage) {
   const back = $<HTMLAnchorElement>('[data-back]')!;
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg?.open) location.href = back.href; });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg?.open) leaveTo(back.href); });
   if (!reduce) {
     gsap.to('.case-screen', { scale: 0.94, yPercent: -4, ease: 'none', scrollTrigger: { trigger: '.case-stage', start: 'top 20%', end: 'bottom top', scrub: true } });
   }
 }
+
+/* ---------------- leave transition for internal page links ---------------- */
+if (!reduce) {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement).closest('a');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.protocol.indexOf('http') !== 0) return;
+    if (url.pathname === location.pathname && url.hash) return; // same-page anchor: Lenis handles it
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    e.preventDefault();
+    document.documentElement.classList.add('leaving');
+    setTimeout(() => (location.href = url.href), 330);
+  });
+  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) document.documentElement.classList.remove('leaving'); });
+}
+const leaveTo = (href: string) => { if (reduce) { location.href = href; return; } document.documentElement.classList.add('leaving'); setTimeout(() => (location.href = href), 330); };
+void leaveTo;
 
 addEventListener('load', () => ScrollTrigger.refresh());
