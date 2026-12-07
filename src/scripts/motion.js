@@ -21,19 +21,22 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
     const t = document.querySelector(url.hash);
     if (!t) return;
     e.preventDefault();
-    lenis.scrollTo(t, { offset: 0, duration: 1.4 });
+    lenis.scrollTo(t, { offset: -56, duration: 1.4 });
     history.replaceState(null, '', url.hash);
   });
 
   /* ---------- hero image: clip-path wipe open as you scroll ---------- */
   $$('[data-hero-media]').forEach((m) => {
     const inner = m.firstElementChild;
-    gsap.fromTo(inner, { clipPath: innerWidth > 900 ? 'inset(0% 22% 0% 22%)' : 'inset(0% 8% 0% 8%)' }, {
-      clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-      scrollTrigger: { trigger: m, start: 'top 95%', end: 'top 15%', scrub: true },
-    });
-    const img = inner.querySelector('img, video, .cover');
-    if (img) gsap.fromTo(img, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: true } });
+    // Home hero only: the image starts narrow and opens as you scroll. Case pages are never cropped.
+    if (m.classList.contains('hero__media')) {
+      gsap.fromTo(inner, { clipPath: innerWidth > 900 ? 'inset(0% 22% 0% 22%)' : 'inset(0% 8% 0% 8%)' }, {
+        clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+        scrollTrigger: { trigger: m, start: 'top 95%', end: 'top 15%', scrub: true },
+      });
+    }
+    const img = m.querySelector('img');
+    if (img) gsap.fromTo(img, { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   /* ---------- hero type: heavy words hold, serif words drift as you leave ---------- */

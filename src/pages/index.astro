@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import { work } from '../data/work.js';
+import fit from '../data/fit.json';
 
 const W = (t: string, cls: string, i: number) => ({ t, cls, i });
 // Desktop: 3 justified lines. Phone: 6 justified lines. Same sentence.
@@ -11,8 +12,8 @@ const desk = [
   [W('people', 's', 8), W('stop', 'b r', 9), W('scrolling', 's', 10)],
 ];
 const phone = [
-  [W('●', 'dotw', 0), W('I', 's', 1), W('design', 's', 2)],
-  [W('&', 's', 3), W('build', 'b', 4)],
+  [W('●', 'dotw', 0), W('I', 's', 1), W('design', 's', 2), W('&', 's', 3)],
+  [W('build', 'b', 4)],
   [W('websites', 'b', 5)],
   [W('that', 's', 6), W('make', 's', 7)],
   [W('people', 's', 8), W('stop', 'b r', 9)],
@@ -37,13 +38,13 @@ const faqs = [
     <p class="hero__label"><span>(</span> Independent designer · frontend engineer <span>)</span></p>
     <h1 id="hero-title" class="sr-only">I design and build websites that make people stop scrolling.</h1>
     <div class="hl hl--desk" aria-hidden="true">
-      {desk.map((line) => (
-        <div class="hl__line">{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
+      {desk.map((line, li) => (
+        <div class="hl__line" style={`--k:${fit.desk[li]}`}>{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
       ))}
     </div>
     <div class="hl hl--phone" aria-hidden="true">
-      {phone.map((line) => (
-        <div class="hl__line">{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
+      {phone.map((line, li) => (
+        <div class="hl__line" style={`--k:${fit.phone[li]}`}>{line.map((w) => <span class={`w ${w.cls}`}><span class="wi" style={`--i:${w.i}`}>{w.t}</span></span>)}</div>
       ))}
     </div>
     <div class="hero__row">

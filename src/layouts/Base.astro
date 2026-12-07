@@ -39,23 +39,35 @@ const canonical = new URL(path, Astro.site).toString();
   <div class="tp" aria-hidden="true"><div class="tp__in"><span class="tp__no mono"></span><span class="tp__name"></span></div></div>
   <div class="cursor" aria-hidden="true"><span>View</span></div>
 
-  <header class="top">
-    <div class="tele mono" aria-label="Live facts about this page">
-      <a class="tele__name" href="/" data-tp="Index" data-tpno="Y—P">Yogin Parmar</a>
-      <span class="tele__item tele__role">Website design &amp; frontend</span>
-      <span class="tele__item tele__clock">Gandhinagar <b data-clock>--:--</b> IST</span>
-      <span class="tele__item tele__lcp">LCP <b data-lcp>…</b></span>
-      <span class="tele__item tele__kb">Page <b data-kb>…</b></span>
-      <span class="tele__item tele__book"><i class="dot"></i>Booking <b>Feb ’27</b></span>
-    </div>
+  <div class="tele mono" aria-label="Live facts about this page">
+    <a class="tele__name" href="/" data-tp="Index" data-tpno="Y—P">Yogin Parmar</a>
+    <span class="tele__item tele__role">Website design &amp; frontend</span>
+    <span class="tele__item tele__clock">Gandhinagar <b data-clock>--:--</b> IST</span>
+    <span class="tele__item tele__lcp">LCP <b data-lcp>…</b></span>
+    <span class="tele__item tele__kb">Page <b data-kb>…</b></span>
+    <span class="tele__item tele__book"><i class="dot"></i>Booking <b>Feb ’27</b></span>
+  </div>
+  <header class="bar">
     <nav class="nav mono" aria-label="Main">
       <a href="/#work">Work</a>
       <a href="/#lab">Lab</a>
       <a href="/#offer">Prices</a>
       <a href="/#faq">FAQ</a>
     </nav>
+    <button class="menuBtn mono" type="button" aria-expanded="false" aria-controls="menu">[ Menu ]</button>
+    <a class="bar__mark mono" href="/" data-tp="Index" data-tpno="Y—P" aria-label="Yogin Parmar, home">Y—P</a>
     <a class="pill" href="/#contact" data-magnetic><span>Let’s talk</span><i aria-hidden="true">↗</i></a>
   </header>
+  <div class="menu dark" id="menu" hidden>
+    <nav aria-label="Menu">
+      <a href="/#work"><span class="mono">01</span>Work</a>
+      <a href="/#lab"><span class="mono">02</span>Lab</a>
+      <a href="/#offer"><span class="mono">03</span>Prices</a>
+      <a href="/#faq"><span class="mono">04</span>FAQ</a>
+      <a href="/#contact"><span class="mono">05</span>Let’s talk</a>
+    </nav>
+    <p class="mono menu__foot">yoginparmar.work@gmail.com</p>
+  </div>
 
   <main id="main">
     <slot />

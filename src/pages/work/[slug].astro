@@ -24,7 +24,7 @@ const nfs = fit(next.name, 13);
       <dl class="case__dl mono">
         <div><dt>Scope</dt><dd>{p.scope.join(', ')}</dd></div>
         <div><dt>Stack</dt><dd>{p.stack.join(', ')}</dd></div>
-        {p.url && <div><dt>Live</dt><dd><a href={p.url}>{p.urlLabel} ↗</a></dd></div>}
+        {p.url && <div><dt>{p.url.includes("github.com") ? "Code" : "Live"}</dt><dd><a href={p.url}>{p.urlLabel} ↗</a></dd></div>}
       </dl>
     </header>
 

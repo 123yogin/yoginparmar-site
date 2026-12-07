@@ -33,6 +33,7 @@ setTimeout(weigh, 4000);
   if (out.length) {
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
+      weigh();
       let n = 0; const t0 = performance.now();
       const tick = (t) => { n++; if (t - t0 < 1000) requestAnimationFrame(tick); else setAll('[data-fps]', String(Math.round((n * 1000) / (t - t0)))); };
       requestAnimationFrame(tick);
@@ -74,6 +75,19 @@ if (root.classList.contains('tp-in')) {
   else tp.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], { duration: 850, delay: 200, easing: EASE }).onfinish = done;
 }
 addEventListener('pageshow', (e) => { if (e.persisted) { tp.getAnimations().forEach((x) => x.cancel()); root.classList.remove('tp-in'); } });
+
+/* ---------- phone menu ---------- */
+{
+  const btn = $('.menuBtn'), menu = $('#menu');
+  const set = (open) => {
+    btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open;
+    btn.textContent = open ? '[ Close ]' : '[ Menu ]'; root.classList.toggle('menu-open', open);
+    if (open) menu.querySelector('a').focus();
+  };
+  btn.addEventListener('click', () => set(menu.hidden));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+}
 
 /* ---------- before / after: works without the motion bundle ---------- */
 $$('[data-ba]').forEach((ba) => {
