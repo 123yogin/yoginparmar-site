@@ -51,7 +51,7 @@ if (!reduced) {
       copy.style.transform = `translate3d(0,${-c * 22}vh,0)`;
       copy.style.opacity = 1 - c * 1.1;
       hero.style.setProperty('--veil', 1 - seg(p, 0.05, 0.4));
-      foot.style.opacity = 1 - seg(p, 0, 0.1);
+      if (foot) foot.style.opacity = 1 - seg(p, 0, 0.1);
       frame.style.setProperty('--fo', seg(p, 0.5, 0.72));
       hero.style.setProperty('--glow', seg(p, 0.3, 0.7) * (1 - 0.6 * seg(p, 0.85, 1)));
       frame.style.setProperty('--io', seg(p, 0.8, 0.95));
@@ -83,7 +83,11 @@ $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
   if (!t) return;
   e.preventDefault();
   const land = () => {
-    if (lenis) lenis.scrollTo(t, { immediate: true, force: true }); else t.scrollIntoView();
+    /* land the heading just under the fixed header, not the section edge */
+    const top = id === '#top';
+    const anchor = top ? t : (t.querySelector('h2') || t);
+    const off = top ? 0 : -(topEl.getBoundingClientRect().bottom + 32);
+    if (lenis) lenis.scrollTo(anchor, { immediate: true, force: true, offset: off }); else scrollTo(0, anchor.getBoundingClientRect().top + scrollY + off);
     t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
     history.replaceState(null, '', id === '#top' ? location.pathname : id);
   };

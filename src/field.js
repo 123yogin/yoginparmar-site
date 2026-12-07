@@ -203,7 +203,7 @@ export function createField(canvas, frameEl, { reduced, onCount }) {
   const measure = () => {
     const r = frameEl.getBoundingClientRect(), pr = canvas.getBoundingClientRect();
     const box = (sel, pad) => { const el = document.querySelector(sel); if (!el || !el.offsetParent) return [0, 0, 0, 0]; const b = el.getBoundingClientRect(); return [b.left - pr.left - pad, b.top - pr.top - pad, b.width + pad * 2, b.height + pad * 2]; };
-    return { vw: pr.width || innerWidth, vh: pr.height || innerHeight, dpr: devicePixelRatio || 1, rect: [r.left - pr.left, r.top - pr.top, r.width, r.height], safeA: box('.hero-copy .h1', 24), safeB: box('.hero-foot p', 16) };
+    return { vw: pr.width || innerWidth, vh: pr.height || innerHeight, dpr: devicePixelRatio || 1, rect: [r.left - pr.left, r.top - pr.top, r.width, r.height], safeA: box('.hero-copy .h1', 24), safeB: box('.hero-copy .hero-sub', 16) };
   };
   let send;
   if (canvas.transferControlToOffscreen && typeof Worker === 'function') {
