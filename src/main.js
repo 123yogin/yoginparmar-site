@@ -318,7 +318,8 @@ $$('.ba').forEach((ba) => {
   r.addEventListener('input', set); set();
   if (!reduced) ScrollTrigger.create({ trigger: ba, start: 'top 70%', once: true, onEnter: () => {
     const o = { v: 92 };
-    gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { r.value = o.v; set(); } });
+    const tw = gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', onUpdate: () => { r.value = o.v; set(); } });
+    const stop = () => tw.kill(); ['pointerdown', 'keydown', 'input'].forEach((ev) => r.addEventListener(ev, stop, { once: true }));
   } });
 });
 
