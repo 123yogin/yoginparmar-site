@@ -1,39 +1,56 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+const root = document.documentElement;
 const isHome = document.body.dataset.page === 'home';
+const idle = (fn: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+
+// ScrollTrigger is only needed for the scrubbed effects below the fold, so it loads on demand.
+let stPromise: Promise<any> | null = null;
+const getST = () => (stPromise ??= import('gsap/ScrollTrigger').then((m) => { gsap.registerPlugin(m.ScrollTrigger); lenis?.on('scroll', m.ScrollTrigger.update); return m.ScrollTrigger; }));
 
 /* ---------------- smooth scroll ---------------- */
 let lenis: Lenis | null = null;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1, anchors: { offset: 0 }, autoRaf: false });
-  lenis.on('scroll', ScrollTrigger.update);
+  lenis = new Lenis({ lerp: 0.1, autoRaf: false });
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
 const scrollToY = (y: number, immediate = false, duration = 0.9) => {
   if (lenis) lenis.scrollTo(y, { immediate, duration, force: true });
-  else window.scrollTo({ top: y, behavior: 'auto' });
+  else window.scrollTo(0, y);
 };
-const scrollToEl = (el: Element) => {
-  if (lenis) lenis.scrollTo(el as HTMLElement, { duration: 1.2, force: true });
-  else el.scrollIntoView();
+// content-visibility keeps first load light; before any jump we render everything so targets are exact
+const jumpTo = (sel: string) => {
+  const el = $(sel);
+  if (!el) return;
+  root.classList.add('cv-off');
+  requestAnimationFrame(() => {
+    lenis?.start();
+    const y = el.getBoundingClientRect().top + scrollY;
+    scrollToY(y, false, 1.2);
+    history.replaceState(null, '', sel);
+  });
 };
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest('a');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  const href = a.getAttribute('href') || '';
+  const hash = href.startsWith('#') ? href : isHome && href.startsWith('/#') ? href.slice(1) : '';
+  if (hash.length > 1 && $(hash)) { e.preventDefault(); jumpTo(hash); }
+});
 
-/* header backdrop once the page has scrolled past the hero */
-const markScrolled = () => {
-  const lim = isHome ? (($('[data-showroom]') as HTMLElement | null)?.offsetHeight ?? 0) - innerHeight - 10 : 40;
-  document.body.classList.toggle('is-scrolled', scrollY > lim);
-};
+/* header scrim once content runs under it */
+let scrimAt = 40;
+const measureScrim = () => { scrimAt = isHome ? (($('[data-showroom]') as HTMLElement | null)?.offsetHeight ?? 0) - innerHeight - 40 : 40; };
+const markScrolled = () => document.body.classList.toggle('is-scrolled', scrollY > scrimAt);
 addEventListener('scroll', markScrolled, { passive: true });
-markScrolled();
+addEventListener('resize', measureScrim);
+requestAnimationFrame(() => { measureScrim(); markScrolled(); });
 
 /* start the looping screen demos once the page has settled (keeps first load light) */
 const goLive = () => document.body.classList.add('is-live');
@@ -55,6 +72,24 @@ const copy = async (text: string) => {
   catch { location.href = 'mailto:' + text; }
 };
 $$('[data-copy]').forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => copy(b.dataset.copy!)));
+
+/* ---------------- page leave transition ---------------- */
+const leaveTo = (href: string) => {
+  if (reduce) { location.href = href; return; }
+  root.classList.add('leaving');
+  setTimeout(() => (location.href = href), 330);
+};
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as HTMLElement).closest('a');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !url.protocol.startsWith('http')) return;
+  if (url.pathname === location.pathname && (url.hash || url.search === location.search)) return;
+  e.preventDefault();
+  leaveTo(url.href);
+});
+addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) root.classList.remove('leaving', 'zooming'); });
 
 /* ---------------- clock (India) ---------------- */
 // India has no daylight saving: IST is always UTC+05:30, so no Intl time-zone data is needed.
@@ -80,19 +115,22 @@ const weigh = () => {
   if (bytes > 0) setTm('kb', Math.round(bytes / 1024) + ' KB');
   setTm('req', String(res.length + 1));
 };
-addEventListener('load', () => { weigh(); setTimeout(weigh, 2500); });
+addEventListener('load', () => { weigh(); setTimeout(weigh, 3000); });
 const bars = $$('[data-tm="bars"] i');
-let frames = 0, last = performance.now();
+let frames = 0, last = performance.now(), firstFps = true;
 const fpsHist: number[] = [];
 gsap.ticker.add(() => {
   frames++;
   const now = performance.now();
-  if (now - last >= 1000) {
+  if (now - last >= (firstFps ? 500 : 1000)) {
+    firstFps = false;
     const fps = Math.min(120, Math.round((frames * 1000) / (now - last)));
     frames = 0; last = now;
     setTm('fps', String(fps));
-    fpsHist.push(fps); if (fpsHist.length > bars.length) fpsHist.shift();
-    bars.forEach((b, i) => { const v = fpsHist[i - (bars.length - fpsHist.length)]; b.style.transform = `scaleY(${v ? Math.max(0.08, Math.min(1, v / 60)) : 0.08})`; });
+    if (bars.length) {
+      fpsHist.push(fps); if (fpsHist.length > bars.length) fpsHist.shift();
+      bars.forEach((b, i) => { const v = fpsHist[i - (bars.length - fpsHist.length)]; b.style.transform = `scaleY(${v ? Math.max(0.08, Math.min(1, v / 60)) : 0.08})`; });
+    }
   }
 });
 
@@ -105,14 +143,17 @@ if (dlg) {
   const visible = () => items.filter((i) => !i.hidden);
   const mark = () => visible().forEach((it, i) => { it.setAttribute('aria-selected', String(i === sel)); if (i === sel) it.scrollIntoView({ block: 'nearest' }); });
   const open = () => { if (dlg.open) return; dlg.showModal(); input.value = ''; items.forEach((i) => (i.hidden = false)); sel = 0; mark(); input.focus(); lenis?.stop(); };
-  const close = () => { if (dlg.open) dlg.close(); };
+  const close = () => { if (dlg.open) dlg.close(); lenis?.start(); };
   dlg.addEventListener('close', () => lenis?.start());
   const run = (it: HTMLElement) => {
     close();
-    if (it.dataset.copy) return copy(it.dataset.copy);
+    if (it.dataset.copy) { copy(it.dataset.copy); return; }
     const href = it.dataset.href!;
-    if (href.startsWith('#')) { const t = $(href); if (t) scrollToEl(t); return; }
-    location.href = href;
+    const hash = href.startsWith('#') ? href : isHome && href.startsWith('/#') ? href.slice(1) : '';
+    if (hash.length > 1 && $(hash)) { jumpTo(hash); return; }
+    if (href.startsWith('mailto:')) { location.href = href; return; }
+    if (href === '/' && isHome) { scrollToY(0, false, 1.2); return; }
+    leaveTo(href);
   };
   $$('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
@@ -147,33 +188,41 @@ if (cursorOn && cursor) {
   const ring = $('.cursor-ring', cursor)!;
   const dx = gsap.quickTo(dot, 'x', { duration: 0.08 }), dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
   const rx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
-  let forced = '';
+  let forced = '', px = -1, py = -1;
   setCursorLabel = (t: string) => { forced = t; label.textContent = t; cursor.classList.toggle('is-label', !!t); };
-  addEventListener('pointermove', (e) => {
-    dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
-    cursor.classList.add('is-on');
-    if (forced) return;
-    const t = e.target as HTMLElement;
-    const lab = t.closest<HTMLElement>('[data-cursor]');
+  const classify = (t: Element | null) => {
+    if (forced || !t) return;
+    const lab = (t as HTMLElement).closest<HTMLElement>('[data-cursor]');
     if (lab) { label.textContent = lab.dataset.cursor!; cursor.classList.add('is-label'); cursor.classList.remove('is-link'); return; }
     cursor.classList.remove('is-label');
-    cursor.classList.toggle('is-link', !!t.closest('a,button,summary,[role=option]'));
+    cursor.classList.toggle('is-link', !!(t as HTMLElement).closest('a,button,summary,[role=option]'));
+  };
+  addEventListener('pointermove', (e) => {
+    px = e.clientX; py = e.clientY;
+    dx(px); dy(py); rx(px); ry(py);
+    cursor.classList.add('is-on');
+    classify(e.target as Element);
+  }, { passive: true });
+  // the page can move under a still pointer (wheel, keys): re-check what is under it
+  let pending = false;
+  addEventListener('scroll', () => {
+    if (pending || px < 0) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; classify(document.elementFromPoint(px, py)); });
   }, { passive: true });
   addEventListener('pointerdown', () => cursor.classList.add('is-down'));
   addEventListener('pointerup', () => cursor.classList.remove('is-down'));
-  document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
+  root.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
 }
 
 /* ---------------- magnetic buttons + tilt ---------------- */
 if (finePointer && !reduce) {
-  $$('.magnetic').forEach((el) => {
-    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
-    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.35); });
-    el.addEventListener('pointerleave', () => { x(0); y(0); });
-  });
-  $$('[data-tilt]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5; gsap.to(el, { rotateY: px * 6, rotateX: -py * 6, transformPerspective: 900, duration: 0.6, ease: 'power3' }); });
-    el.addEventListener('pointerleave', () => gsap.to(el, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'power3' }));
+  idle(() => {
+    $$('.magnetic').forEach((el) => {
+      const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.35); });
+      el.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
   });
 }
 
@@ -186,7 +235,7 @@ if (!reduce && 'IntersectionObserver' in window) {
     io.unobserve(e.target);
   }), { rootMargin: '0px 0px -8% 0px' });
   $$('[data-reveal], .contact-h').forEach((el) => io.observe(el));
-  // the word-by-word statement scrub is only built when it comes near
+  // the word-by-word statement scrub (ScrollTrigger) is only built when it comes near
   const lazy = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     lazy.unobserve(e.target);
@@ -194,12 +243,20 @@ if (!reduce && 'IntersectionObserver' in window) {
     const words = el.textContent!.trim().split(/\s+/);
     el.setAttribute('aria-label', words.join(' '));
     el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
-    gsap.fromTo($$('.w', el), { color: '#76767e' }, { color: '#ededef', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-  }), { rootMargin: '400px 0px' });
+    getST().then(() => {
+      gsap.fromTo($$('.w', el), { color: '#76767e' }, { color: '#ededef', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+    });
+  }), { rootMargin: '500px 0px' });
   $$('[data-words]').forEach((el) => lazy.observe(el));
 } else {
   $$('[data-reveal], .contact-h').forEach((el) => el.classList.add('in'));
 }
+
+/* ---------------- videos play only while visible ---------------- */
+$$<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+  if (reduce) { v.controls = true; return; }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.25 }).observe(v);
+});
 
 /* ---------------- showroom ---------------- */
 const show = $('[data-showroom]');
@@ -214,6 +271,7 @@ if (show) {
   const shades = slabs.map((s) => $('.slab-shade', s)!);
   const names = slabs.map((s) => $('.slab-label b', s)!.textContent!);
   const proofs = slabs.map((s) => s.dataset.proof!);
+  const wrapD = (d: number) => ((d % N) + N + N / 2) % N - N / 2;
 
   let theta = 0.4, R = 1000, lift = 0.12;
   const geom = () => {
@@ -223,17 +281,26 @@ if (show) {
   };
   geom();
 
-  // scroll range of the pinned showroom
+  // scroll range of the pinned showroom (measured on load/resize only)
   let top0 = 0, span = 1;
-  const measure = () => { const r = show.getBoundingClientRect(); top0 = r.top + scrollY; span = Math.max(1, show.offsetHeight - innerHeight); };
-  measure();
+  const measure = () => { top0 = show.offsetTop; span = Math.max(1, show.offsetHeight - innerHeight); };
   const yOf = (i: number) => top0 + (Math.max(0, Math.min(N - 1, i)) / (N - 1)) * span;
+  const progIdx = () => Math.max(0, Math.min(1, (scrollY - top0) / span)) * (N - 1);
 
-  let target = 0, cur = 0, active = -1, dragging = false;
+  let target = 0, cur = 0, active = -1, goal = 0, dragging = false;
+  let drivingTo: number | null = null; // while we scroll on purpose, the scroll position does not steer the arc
   const params = new URLSearchParams(location.search);
   const at = params.has('at') ? Math.max(0, Math.min(N - 1, parseInt(params.get('at')!, 10) || 0)) : -1;
 
-  const st = ScrollTrigger.create({ trigger: show, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { if (!dragging) target = s.progress * (N - 1); }, onRefresh: measure });
+  const onScroll = () => {
+    if (dragging) return;
+    if (drivingTo !== null) {
+      if (Math.abs(scrollY - yOf(drivingTo)) < 3) drivingTo = null;
+      else return;
+    }
+    target = progIdx();
+    goal = Math.round(target);
+  };
 
   const setActive = (i: number) => {
     if (i === active) return;
@@ -242,26 +309,21 @@ if (show) {
     wraps.forEach((w, j) => w.classList.toggle('is-active', j === i));
     slabs.forEach((s, j) => {
       s.tabIndex = j === i ? 0 : -1;
-      s.toggleAttribute('data-cursor', j === i);
       if (j === i) s.dataset.cursor = 'Open'; else delete s.dataset.cursor;
     });
     capI.textContent = String(i + 1).padStart(2, '0');
     dial.forEach((d, j) => d.classList.toggle('on', j === i));
-    if (first || reduce) { capP.textContent = proofs[i]; big.textContent = names[i]; return; }
-    gsap.timeline()
-      .to([capP], { autoAlpha: 0, y: -6, duration: 0.18, ease: 'power2.in' })
-      .add(() => { capP.textContent = proofs[i]; })
-      .to([capP], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out' });
-    gsap.timeline()
-      .to(big, { yPercent: -100, duration: 0.3, ease: 'power3.in' })
-      .add(() => { big.textContent = names[i]; })
-      .fromTo(big, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: 'expo.out' });
+    capP.textContent = proofs[i];
+    big.textContent = names[i];
+    if (first || reduce) return;
+    gsap.killTweensOf([capP, big]);
+    gsap.fromTo(capP, { autoAlpha: 0.2, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out' });
+    gsap.fromTo(big, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out' });
   };
 
   const render = () => {
     for (let i = 0; i < N; i++) {
-      let d = i - cur;
-      d = ((d % N) + N + N / 2) % N - N / 2; // wrap so the arc always has slabs on both sides
+      const d = wrapD(i - cur); // wrap so the arc always has slabs on both sides
       const ad = Math.abs(d);
       const w = wraps[i];
       if (ad > 3.3) { w.style.visibility = 'hidden'; continue; }
@@ -274,15 +336,23 @@ if (show) {
       w.style.zIndex = String(100 - Math.round(ad * 10));
       shades[i].style.opacity = String(Math.min(0.82, ad * 0.42));
     }
-    setActive(Math.max(0, Math.min(N - 1, Math.round(cur))));
+    setActive((((Math.round(cur) % N) + N) % N));
   };
 
-  // entrance: the arc spins into place
-  if (at >= 0) { target = cur = at; }
-  else if (!reduce && innerWidth > 860) { cur = -0.9; }
+  // first frame: read layout once, then write
+  requestAnimationFrame(() => {
+    measure();
+    if (at >= 0) { scrollToY(yOf(at), true); target = cur = goal = at; drivingTo = null; }
+    else target = goal = Math.round(progIdx());
+    render();
+  });
+  if (at < 0 && !reduce && innerWidth > 860) {
+    cur = -0.9; // entrance: the arc swings into place
+    gsap.from(arc, { y: 70, duration: 1.4, ease: 'expo.out' });
+  }
   render();
-  if (!reduce && at < 0 && innerWidth > 860) gsap.from(arc, { y: 70, duration: 1.4, ease: 'expo.out' });
-  if (at >= 0) requestAnimationFrame(() => { measure(); scrollToY(yOf(at), true); target = cur = at; render(); });
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('load', () => { measure(); measureScrim(); });
 
   let lastT = performance.now();
   gsap.ticker.add(() => {
@@ -297,69 +367,88 @@ if (show) {
 
   // snap to the nearest slab when scrolling stops inside the showroom
   let snapT = 0;
-  const maybeSnap = () => {
+  addEventListener('scroll', () => {
     clearTimeout(snapT);
     snapT = window.setTimeout(() => {
-      if (dragging || !lenis) return;
+      if (dragging || drivingTo !== null || !lenis) return;
       const y = scrollY;
       if (y < top0 - 2 || y > top0 + span + 2) return;
       const i = Math.round(target);
-      if (Math.abs(target - i) > 0.02) scrollToY(yOf(i), false, 0.7);
-    }, 140);
-  };
-  lenis?.on('scroll', maybeSnap);
+      if (Math.abs(target - i) > 0.02) go(i);
+    }, 160);
+  }, { passive: true });
 
+  // go to slab i; wraps the short way round the ring (the ring is circular, the scroll is not)
   const go = (i: number, focus = false) => {
-    i = Math.max(0, Math.min(N - 1, i));
-    measure();
-    scrollToY(yOf(i), false, 1.0);
-    if (!lenis) { target = i; }
+    i = ((i % N) + N) % N;
+    const a = Math.max(0, active);
+    cur = a + wrapD(cur - a); // same picture, expressed near the active slot
+    const dest = a + wrapD(i - a); // the short way round
+    goal = i;
+    if (dest !== i) {
+      // crossing the seam: shift cur by a full turn (same picture), jump the scroll, then animate the short way
+      cur += i - dest;
+      drivingTo = null;
+      scrollToY(yOf(i), true);
+      target = i;
+    } else {
+      target = i;
+      drivingTo = i;
+      scrollToY(yOf(i), false, 0.9);
+      if (!lenis) drivingTo = null;
+    }
     if (focus) slabs[i].focus({ preventScroll: true });
   };
 
   const openSlab = (i: number) => {
-    const a = slabs[i];
-    const href = a.getAttribute('href')!;
-    if (href.startsWith('#')) { const t = $(href); if (t) scrollToEl(t); return; }
+    const href = slabs[i].getAttribute('href')!;
+    if (href.startsWith('#')) { jumpTo(href); return; }
     if (reduce) { location.href = href; return; }
     // zoom into the screen: the slab grows to fill the viewport, the room goes dark, then we navigate
     const r = slabs[i].getBoundingClientRect();
     const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.08;
-    document.documentElement.classList.add('zooming');
+    root.classList.add('zooming');
     gsap.to('.stage > :not(.arc), .hud-top, .tabbar', { autoAlpha: 0, duration: 0.25 });
     gsap.to(shades.filter((_, j) => j !== i), { opacity: 1, duration: 0.3 });
     gsap.to(slabs[i], { scale: k, y: innerHeight / 2 - (r.top + r.height / 2), duration: 0.7, ease: 'expo.in', onComplete: () => { location.href = href; } });
   };
 
-  // drag / swipe (horizontal), vertical stays native scroll
-  let sx = 0, sy = 0, sIdx = 0, moved = false, axis: '' | 'x' | 'y' = '', vx = 0, lx = 0, lt = 0, pid = -1;
-  const per = () => (innerWidth < 860 ? innerWidth * 0.5 : Math.min(420, innerWidth * 0.26));
+  // drag / swipe (horizontal); vertical stays native scroll
+  let sx = 0, sy = 0, sCur = 0, moved = false, axis: '' | 'x' | 'y' = '', vx = 0, lx = 0, lt = 0, pid = -1;
+  const per = () => (innerWidth < 860 ? innerWidth * 0.55 : Math.min(420, innerWidth * 0.26));
   stage.style.touchAction = 'pan-y';
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    sx = lx = e.clientX; sy = e.clientY; lt = performance.now(); sIdx = target; moved = false; axis = ''; vx = 0; pid = e.pointerId;
+    sx = lx = e.clientX; sy = e.clientY; lt = performance.now(); sCur = cur; moved = false; axis = ''; vx = 0; pid = e.pointerId;
   });
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!axis && Math.hypot(dx, dy) > 6) { axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (axis === 'x') { dragging = true; moved = true; stage.setPointerCapture(e.pointerId); if (cursorOn) setCursorLabel('Drag'); } }
+    if (!axis && Math.hypot(dx, dy) > 6) {
+      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis === 'x') { dragging = true; moved = true; drivingTo = null; stage.setPointerCapture(e.pointerId); if (cursorOn) setCursorLabel('Drag'); }
+    }
     if (axis !== 'x') return;
     const now = performance.now();
     vx = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now;
-    target = Math.max(-0.35, Math.min(N - 0.65, sIdx - dx / per()));
+    target = sCur - dx / per(); // free spin, the ring wraps
   });
   const end = (e: PointerEvent) => {
     if (e.pointerId !== pid) return;
     pid = -1;
     if (axis === 'x') {
-      const fling = -vx * 2.2;
-      const i = Math.max(0, Math.min(N - 1, Math.round(target + fling)));
       dragging = false;
       if (cursorOn) setCursorLabel('');
-      // move the page scroll to match, without a jump
-      measure();
-      if (lenis) { lenis.scrollTo(yOf(target), { immediate: true, force: true }); requestAnimationFrame(() => go(i)); }
-      else { window.scrollTo(0, yOf(i)); target = i; }
+      const landing = Math.round(target - vx * 2.2);
+      const i = ((landing % N) + N) % N;
+      // keep the picture continuous: express cur relative to the landing slot, then sync the scroll
+      const shift = landing - i;
+      cur -= shift;
+      target = i;
+      drivingTo = i;
+      scrollToY(yOf(i), false, 0.7);
+      if (!lenis) drivingTo = null;
+      goal = i;
     }
     axis = '';
   };
@@ -375,28 +464,29 @@ if (show) {
     });
   });
 
-  // keyboard
-  const inShowroom = () => { const r = show.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1; };
+  // keyboard: ← → spin (wrapping), Enter opens
+  const inShowroom = () => scrollY >= top0 - 2 && scrollY <= top0 + span + 2;
   addEventListener('keydown', (e) => {
     if (dlg?.open || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement;
     if (t.closest('input,textarea')) return;
     const focusInArc = !!t.closest('[data-arc]');
     if (!inShowroom() && !focusInArc) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1, focusInArc); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1, focusInArc); }
+    const base = drivingTo !== null ? goal : active;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(base + 1, focusInArc); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(base - 1, focusInArc); }
     else if (e.key === 'Enter' && !t.closest('a,button,summary')) { e.preventDefault(); openSlab(active); }
   });
 
-  // stage hover cursor hint
-  if (cursorOn) {
-    stage.addEventListener('pointerenter', () => stage.setAttribute('data-cursor', 'Drag'));
-    stage.dataset.cursor = 'Drag';
-  }
+  if (cursorOn) stage.dataset.cursor = 'Drag';
 
   addEventListener('resize', () => { geom(); measure(); render(); });
-  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) { gsap.set('.stage > *, .hud-top, .tabbar', { clearProps: 'opacity,visibility' }); gsap.set(slabs, { clearProps: 'transform' }); document.documentElement.classList.remove('zooming'); render(); } });
-  void st;
+  addEventListener('pageshow', (e) => {
+    if (!(e as PageTransitionEvent).persisted) return;
+    gsap.set('.stage > *, .hud-top, .tabbar', { clearProps: 'opacity,visibility' });
+    gsap.set(slabs, { clearProps: 'transform' });
+    render();
+  });
 }
 
 /* ---------------- case page ---------------- */
@@ -405,27 +495,11 @@ if (casePage) {
   const back = $<HTMLAnchorElement>('[data-back]')!;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg?.open) leaveTo(back.href); });
   if (!reduce) {
-    gsap.to('.case-screen', { scale: 0.94, yPercent: -4, ease: 'none', scrollTrigger: { trigger: '.case-stage', start: 'top 20%', end: 'bottom top', scrub: true } });
+    idle(() => getST().then(() => {
+      gsap.to('.case-screen', { scale: 0.94, yPercent: -4, ease: 'none', scrollTrigger: { trigger: '.case-stage', start: 'top 20%', end: 'bottom top', scrub: true } });
+    }));
   }
 }
 
-/* ---------------- leave transition for internal page links ---------------- */
-if (!reduce) {
-  document.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as HTMLElement).closest('a');
-    if (!a || a.target || a.hasAttribute('download')) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.protocol.indexOf('http') !== 0) return;
-    if (url.pathname === location.pathname && url.hash) return; // same-page anchor: Lenis handles it
-    if (url.pathname === location.pathname && url.search === location.search) return;
-    e.preventDefault();
-    document.documentElement.classList.add('leaving');
-    setTimeout(() => (location.href = url.href), 330);
-  });
-  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) document.documentElement.classList.remove('leaving'); });
-}
-const leaveTo = (href: string) => { if (reduce) { location.href = href; return; } document.documentElement.classList.add('leaving'); setTimeout(() => (location.href = href), 330); };
-void leaveTo;
-
-addEventListener('load', () => ScrollTrigger.refresh());
+/* arriving with a #hash (e.g. from a case page): jump precisely once everything can be measured */
+if (isHome && location.hash.length > 1) addEventListener('load', () => jumpTo(location.hash));

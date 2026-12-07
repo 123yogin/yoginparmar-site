@@ -35,6 +35,15 @@ const letters = 'ABCDEFG';
       </div>
     </div>
 
+    {c.media && (
+      <figure class="case-media" data-reveal>
+        <video data-autoplay muted loop playsinline preload="none" poster={c.media.poster} width={c.media.w} height={c.media.h}>
+          <source src={c.media.video} type="video/mp4" />
+        </video>
+        <figcaption class="mono">{c.media.caption}</figcaption>
+      </figure>
+    )}
+
     <section class="case-facts" aria-label="Key facts">
       {c.facts.map((f) => (
         <div class="fact" data-reveal><b>{f.v}</b><span class="mono">{f.k}</span></div>

@@ -17,6 +17,7 @@ export type Case = {
   did: string[];
   result: string[];
   facts: { k: string; v: string }[]; // big numbers, all real
+  media?: { video: string; poster: string; w: number; h: number; caption: string };
 };
 
 export const cases: Case[] = [
@@ -111,6 +112,7 @@ export const cases: Case[] = [
       { k: 'Install', v: '1 cmd' },
       { k: 'Licence', v: 'Apache-2.0' },
     ],
+    media: { video: '/media/oci-assume-demo.mp4', poster: '/media/oci-assume-demo.webp', w: 1100, h: 560, caption: 'The real demo from the repository: refresh without a browser, then pick a region.' },
   },
   {
     slug: 'pixel-pet',

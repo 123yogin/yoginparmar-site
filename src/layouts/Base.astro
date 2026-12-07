@@ -30,7 +30,7 @@ const h = (hash: string) => (onHome ? hash : '/' + hash);
     <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
     {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>document.documentElement.classList.add('js');if(/[?&]at=/.test(location.search))document.documentElement.classList.add('back');</script>
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yogin Parmar', jobTitle: 'Website designer and frontend engineer', email: 'mailto:' + EMAIL, url: site, sameAs: ['https://github.com/123yogin'] })} />
   </head>
   <body data-page={page}>

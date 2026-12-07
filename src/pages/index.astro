@@ -69,23 +69,11 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
     <h2 id="offer-h" class="statement" data-words>
       Most websites are templates with a logo swapped in. I make the other kind: one idea nobody else has, built so well it feels like an object you can pick up. Then I keep it fast, secure and online.
     </h2>
-    <div class="pillars">
-      <article class="pillar" data-reveal>
-        <span class="pillar-n mono">A</span>
-        <h3>Design</h3>
-        <p>Art direction, UI and UX. One strong idea for your brand, then every screen, state and hover worked out, on phones first.</p>
-      </article>
-      <article class="pillar" data-reveal>
-        <span class="pillar-n mono">B</span>
-        <h3>Frontend</h3>
-        <p>Hand-built with Astro or React, GSAP motion, 3D and WebGL when it earns its place. Accessible and smooth on a mid-range phone.</p>
-      </article>
-      <article class="pillar" data-reveal>
-        <span class="pillar-n mono">C</span>
-        <h3>Engineering</h3>
-        <p>I am also a DevOps and cloud engineer: hosting, CI/CD, security headers, backups and monitoring. Your site does not fall over after launch.</p>
-      </article>
-    </div>
+    <ol class="index">
+      <li class="ix" data-reveal><span class="ix-n mono">A</span><h3 class="ix-h">Design</h3><p class="ix-p">Art direction, UI and UX. One strong idea for your brand, then every screen, state and hover worked out, phones first.</p><span class="ix-tags mono">Art direction · UI · UX · Prototypes</span></li>
+      <li class="ix" data-reveal><span class="ix-n mono">B</span><h3 class="ix-h">Frontend</h3><p class="ix-p">Hand-built with Astro or React. GSAP motion, 3D and WebGL when it earns its place. Accessible and smooth on a mid-range phone.</p><span class="ix-tags mono">Astro · React · GSAP · CSS 3D · WebGL</span></li>
+      <li class="ix" data-reveal><span class="ix-n mono">C</span><h3 class="ix-h">Engineering</h3><p class="ix-p">I am also a DevOps and cloud engineer: hosting, CI/CD, security headers, backups and monitoring. Your site does not fall over after launch.</p><span class="ix-tags mono">Cloud · CI/CD · Security · Uptime</span></li>
+    </ol>
   </section>
 
   <!-- ============ HOW THIS PAGE IS MADE ============ -->
@@ -119,45 +107,28 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
     <p class="eyebrow mono"><span>03</span> Prices</p>
     <h2 id="prices-h" class="sec-h" data-reveal>Fixed prices. <em>No surprises.</em></h2>
     <p class="sec-sub" data-reveal>You know the price before we start. Every package includes design, build, launch, hosting setup and 30 days of fixes.</p>
-    <div class="tiers">
-      <article class="tier" data-reveal data-tilt>
-        <header><p class="tier-n mono">Package 01</p><h3>Launch</h3></header>
-        <p class="tier-price"><b>$2,500</b><span class="mono">fixed · ~3 weeks</span></p>
-        <p class="tier-for">A new landing page that makes people stop scrolling.</p>
-        <ul>
-          <li>One page, designed from scratch</li>
-          <li>Scroll motion and hover detail</li>
-          <li>Perfect on phones</li>
-          <li>SEO basics and fast, secure hosting</li>
-          <li>2 rounds of changes</li>
-        </ul>
-        <a class="btn btn-ghost magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Launch package')}`}>Ask about Launch</a>
+    <div class="pkgs">
+      <div class="pkg-head mono" aria-hidden="true"><span>Package</span><span>What you get</span><span>Time</span><span>Price</span><span></span></div>
+      <article class="pkg" data-reveal>
+        <div class="pkg-id"><span class="mono">P—01</span><h3>Launch</h3><p>A new landing page that makes people stop scrolling.</p></div>
+        <ul class="pkg-list"><li>One page, designed from scratch</li><li>Scroll motion and hover detail</li><li>Perfect on phones</li><li>SEO basics, fast and secure hosting</li><li>2 rounds of changes</li></ul>
+        <p class="pkg-time mono"><span>Time</span>~3 weeks</p>
+        <p class="pkg-price"><b>$2,500</b><span class="mono">fixed price</span></p>
+        <a class="pkg-cta magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Launch package')}`} aria-label="Ask about Launch by email"><span aria-hidden="true">↗</span></a>
       </article>
-      <article class="tier tier-hot" data-reveal data-tilt>
-        <header><p class="tier-n mono">Package 02 · most picked</p><h3>Redesign</h3></header>
-        <p class="tier-price"><b>$7,500</b><span class="mono">fixed · ~8 weeks</span></p>
-        <p class="tier-for">Your whole website, rebuilt so it finally looks like you.</p>
-        <ul>
-          <li>Up to 8 pages</li>
-          <li>Art direction + design system</li>
-          <li>Motion, page transitions, micro-interactions</li>
-          <li>Speed and security setup, CI/CD</li>
-          <li>3 rounds of changes</li>
-        </ul>
-        <a class="btn btn-amber magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Redesign package')}`}>Ask about Redesign</a>
+      <article class="pkg" data-reveal>
+        <div class="pkg-id"><span class="mono">P—02</span><h3>Redesign</h3><p>Your whole website, rebuilt so it finally looks like you.</p></div>
+        <ul class="pkg-list"><li>Up to 8 pages</li><li>Art direction and a design system</li><li>Motion, page transitions, micro-interactions</li><li>Speed and security setup, CI/CD</li><li>3 rounds of changes</li></ul>
+        <p class="pkg-time mono"><span>Time</span>~8 weeks</p>
+        <p class="pkg-price"><b>$7,500</b><span class="mono">fixed price</span></p>
+        <a class="pkg-cta magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Redesign package')}`} aria-label="Ask about Redesign by email"><span aria-hidden="true">↗</span></a>
       </article>
-      <article class="tier" data-reveal data-tilt>
-        <header><p class="tier-n mono">Package 03</p><h3>Showroom</h3></header>
-        <p class="tier-price"><b>$12,000</b><span class="mono">fixed · ~10 weeks</span></p>
-        <p class="tier-for">A signature site built around one interactive idea, like this one.</p>
-        <ul>
-          <li>Everything in Redesign, up to 12 pages</li>
-          <li>One custom interactive world: 3D, WebGL or a playful interface</li>
-          <li>Built to stay fast on phones</li>
-          <li>Launch checked page by page</li>
-          <li>3 rounds of changes</li>
-        </ul>
-        <a class="btn btn-ghost magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Showroom package')}`}>Ask about Showroom</a>
+      <article class="pkg" data-reveal>
+        <div class="pkg-id"><span class="mono">P—03</span><h3>Showroom</h3><p>A signature site built around one interactive idea, like this one.</p></div>
+        <ul class="pkg-list"><li>Everything in Redesign, up to 12 pages</li><li>One custom interactive world: 3D, WebGL or a playful interface</li><li>Built to stay fast on phones</li><li>Launch checked page by page</li><li>3 rounds of changes</li></ul>
+        <p class="pkg-time mono"><span>Time</span>~10 weeks</p>
+        <p class="pkg-price"><b>$12,000</b><span class="mono">fixed price</span></p>
+        <a class="pkg-cta magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Showroom package')}`} aria-label="Ask about Showroom by email"><span aria-hidden="true">↗</span></a>
       </article>
     </div>
     <div class="extras" data-reveal>
