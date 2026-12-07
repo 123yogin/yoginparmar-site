@@ -38,7 +38,7 @@ const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
 
       <ol class="arc" data-arc aria-label="Work">
         {slabs.map((s, i) => (
-          <li class="slab-wrap" data-i={i} style={`--d:${dOf(i)};--ad:${Math.abs(dOf(i))};z-index:${100 - Math.abs(dOf(i)) * 10}${Math.abs(dOf(i)) > 3.3 ? ';visibility:hidden' : ''}`}>
+          <li class="slab-wrap" data-i={i} data-far={Math.abs(dOf(i)) >= 2 ? "" : undefined} style={`--d:${dOf(i)};--ad:${Math.abs(dOf(i))};z-index:${100 - Math.abs(dOf(i)) * 10}${Math.abs(dOf(i)) > 3.3 ? ';visibility:hidden' : ''}`}>
             <a class="slab" href={s.href} data-slab={s.slug} data-proof={s.proof} tabindex={i === 0 ? 0 : -1}>
               <span class="slab-top mono"><span>{pad(i + 1)} / {s.kind}</span><span class="rec"><i></i>{s.slug === 'your-site' ? 'idle' : 'live'}</span></span>
               <span class="slab-screen"><Screen slug={s.slug} eager={i === 0} /></span>

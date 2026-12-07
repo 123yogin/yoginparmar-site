@@ -1,4 +1,3 @@
-import { gsap } from 'gsap';
 import Lenis from 'lenis';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,16 +8,26 @@ const root = document.documentElement;
 const isHome = document.body.dataset.page === 'home';
 const idle = (fn: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
 
-// ScrollTrigger is only needed for the scrubbed effects below the fold, so it loads on demand.
-let stPromise: Promise<any> | null = null;
-const getST = () => (stPromise ??= import('gsap/ScrollTrigger').then((m) => { gsap.registerPlugin(m.ScrollTrigger); lenis?.on('scroll', m.ScrollTrigger.update); return m.ScrollTrigger; }));
+const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+// GSAP + ScrollTrigger are only needed for the scrubbed effects below the fold, so they load on demand.
+let stPromise: Promise<{ gsap: any; ScrollTrigger: any }> | null = null;
+const getST = () => (stPromise ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, m]) => {
+  g.gsap.registerPlugin(m.ScrollTrigger);
+  lenis?.on('scroll', m.ScrollTrigger.update);
+  return { gsap: g.gsap, ScrollTrigger: m.ScrollTrigger };
+}));
+
+/* one native frame loop drives everything (smooth scroll, arc, cursor, fps meter) */
+const subs: ((t: number) => void)[] = [];
+const onFrame = (f: (t: number) => void) => subs.push(f);
+const loop = (t: number) => { for (const f of subs) f(t); requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
 
 /* ---------------- smooth scroll ---------------- */
 let lenis: Lenis | null = null;
 if (!reduce) {
   lenis = new Lenis({ lerp: 0.1, autoRaf: false });
-  gsap.ticker.add((t) => lenis!.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+  onFrame((t) => lenis!.raf(t));
 }
 const scrollToY = (y: number, immediate = false, duration = 0.9) => {
   if (lenis) lenis.scrollTo(y, { immediate, duration, force: true });
@@ -119,7 +128,7 @@ addEventListener('load', () => { weigh(); setTimeout(weigh, 3000); });
 const bars = $$('[data-tm="bars"] i');
 let frames = 0, last = performance.now(), firstFps = true;
 const fpsHist: number[] = [];
-gsap.ticker.add(() => {
+onFrame(() => {
   frames++;
   const now = performance.now();
   if (now - last >= (firstFps ? 500 : 1000)) {
@@ -186,9 +195,13 @@ if (cursorOn && cursor) {
   const label = $('em', cursor)!;
   const dot = $('.cursor-dot', cursor)!;
   const ring = $('.cursor-ring', cursor)!;
-  const dx = gsap.quickTo(dot, 'x', { duration: 0.08 }), dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
-  const rx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
-  let forced = '', px = -1, py = -1;
+  let forced = '', px = -1, py = -1, rxv = 0, ryv = 0;
+  onFrame(() => {
+    if (px < 0) return;
+    rxv += (px - rxv) * 0.2; ryv += (py - ryv) * 0.2;
+    dot.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+    ring.style.transform = `translate3d(${rxv.toFixed(1)}px, ${ryv.toFixed(1)}px, 0)`;
+  });
   setCursorLabel = (t: string) => { forced = t; label.textContent = t; cursor.classList.toggle('is-label', !!t); };
   const classify = (t: Element | null) => {
     if (forced || !t) return;
@@ -198,8 +211,8 @@ if (cursorOn && cursor) {
     cursor.classList.toggle('is-link', !!(t as HTMLElement).closest('a,button,summary,[role=option]'));
   };
   addEventListener('pointermove', (e) => {
+    if (px < 0) { rxv = e.clientX; ryv = e.clientY; }
     px = e.clientX; py = e.clientY;
-    dx(px); dy(py); rx(px); ry(py);
     cursor.classList.add('is-on');
     classify(e.target as Element);
   }, { passive: true });
@@ -219,9 +232,9 @@ if (cursorOn && cursor) {
 if (finePointer && !reduce) {
   idle(() => {
     $$('.magnetic').forEach((el) => {
-      const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
-      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.35); });
-      el.addEventListener('pointerleave', () => { x(0); y(0); });
+      el.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px)`; });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
   });
 }
@@ -243,7 +256,7 @@ if (!reduce && 'IntersectionObserver' in window) {
     const words = el.textContent!.trim().split(/\s+/);
     el.setAttribute('aria-label', words.join(' '));
     el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
-    getST().then(() => {
+    getST().then(({ gsap }) => {
       gsap.fromTo($$('.w', el), { color: '#76767e' }, { color: '#ededef', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
     });
   }), { rootMargin: '500px 0px' });
@@ -273,11 +286,11 @@ if (show) {
   const proofs = slabs.map((s) => s.dataset.proof!);
   const wrapD = (d: number) => ((d % N) + N + N / 2) % N - N / 2;
 
-  let theta = 0.4, R = 1000, lift = 0.12;
+  let theta = 0.4, R = 1000, lift = 0.12, maxD = 3.3;
   const geom = () => {
     const w = innerWidth;
-    if (w < 860) { theta = 0.78; R = w * 0.92; lift = 0.05; }
-    else { theta = 0.44; R = Math.max(820, w * 0.62); lift = 0.1; }
+    if (w < 860) { theta = 0.78; R = w * 0.92; lift = 0.05; maxD = 1.75; } // phones only ever show ~3 slabs
+    else { theta = 0.44; R = Math.max(820, w * 0.62); lift = 0.1; maxD = 3.3; }
   };
   geom();
 
@@ -316,9 +329,9 @@ if (show) {
     capP.textContent = proofs[i];
     big.textContent = names[i];
     if (first || reduce) return;
-    gsap.killTweensOf([capP, big]);
-    gsap.fromTo(capP, { autoAlpha: 0.2, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out' });
-    gsap.fromTo(big, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out' });
+    [capP, big].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    capP.animate([{ opacity: 0.2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: EASE });
+    big.animate([{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EASE });
   };
 
   const render = () => {
@@ -326,8 +339,9 @@ if (show) {
       const d = wrapD(i - cur); // wrap so the arc always has slabs on both sides
       const ad = Math.abs(d);
       const w = wraps[i];
-      if (ad > 3.3) { w.style.visibility = 'hidden'; continue; }
+      if (ad > maxD) { w.style.visibility = 'hidden'; continue; }
       w.style.visibility = '';
+      w.removeAttribute('data-far');
       const a = d * theta;
       const x = Math.sin(a) * R;
       const z = (Math.cos(a) - 1) * R - ad * 40;
@@ -348,14 +362,14 @@ if (show) {
   });
   if (at < 0 && !reduce && innerWidth > 860) {
     cur = -0.9; // entrance: the arc swings into place
-    gsap.from(arc, { y: 70, duration: 1.4, ease: 'expo.out' });
+    arc.animate([{ transform: 'translateY(70px)' }, { transform: 'none' }], { duration: 1400, easing: EASE });
   }
   render();
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('load', () => { measure(); measureScrim(); });
 
   let lastT = performance.now();
-  gsap.ticker.add(() => {
+  onFrame(() => {
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
     const k = reduce ? 1 : 1 - Math.pow(1 - 0.11, dt * 60);
@@ -408,9 +422,12 @@ if (show) {
     const r = slabs[i].getBoundingClientRect();
     const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.08;
     root.classList.add('zooming');
-    gsap.to('.stage > :not(.arc), .hud-top, .tabbar', { autoAlpha: 0, duration: 0.25 });
-    gsap.to(shades.filter((_, j) => j !== i), { opacity: 1, duration: 0.3 });
-    gsap.to(slabs[i], { scale: k, y: innerHeight / 2 - (r.top + r.height / 2), duration: 0.7, ease: 'expo.in', onComplete: () => { location.href = href; } });
+    const fade = { duration: 260, fill: 'forwards' as FillMode };
+    $$('.stage > :not(.arc), .hud-top, .tabbar').forEach((el) => el.animate([{ opacity: 0 }], fade));
+    shades.forEach((sh, j) => { if (j !== i) sh.animate([{ opacity: 1 }], fade); });
+    const dy = innerHeight / 2 - (r.top + r.height / 2);
+    const z = slabs[i].animate([{ transform: 'none' }, { transform: `translateY(${dy}px) scale(${k})` }], { duration: 700, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
+    z.onfinish = () => { location.href = href; };
   };
 
   // drag / swipe (horizontal); vertical stays native scroll
@@ -439,7 +456,7 @@ if (show) {
     if (axis === 'x') {
       dragging = false;
       if (cursorOn) setCursorLabel('');
-      const landing = Math.round(target - vx * 2.2);
+      const landing = Math.round(target - Math.max(-1.5, Math.min(1.5, vx * 1.1)));
       const i = ((landing % N) + N) % N;
       // keep the picture continuous: express cur relative to the landing slot, then sync the scroll
       const shift = landing - i;
@@ -483,8 +500,7 @@ if (show) {
   addEventListener('resize', () => { geom(); measure(); render(); });
   addEventListener('pageshow', (e) => {
     if (!(e as PageTransitionEvent).persisted) return;
-    gsap.set('.stage > *, .hud-top, .tabbar', { clearProps: 'opacity,visibility' });
-    gsap.set(slabs, { clearProps: 'transform' });
+    document.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel(); });
     render();
   });
 }
@@ -495,7 +511,7 @@ if (casePage) {
   const back = $<HTMLAnchorElement>('[data-back]')!;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg?.open) leaveTo(back.href); });
   if (!reduce) {
-    idle(() => getST().then(() => {
+    idle(() => getST().then(({ gsap }) => {
       gsap.to('.case-screen', { scale: 0.94, yPercent: -4, ease: 'none', scrollTrigger: { trigger: '.case-stage', start: 'top 20%', end: 'bottom top', scrub: true } });
     }));
   }
