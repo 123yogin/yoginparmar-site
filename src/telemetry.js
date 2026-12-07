@@ -20,14 +20,21 @@ export function startTelemetry() {
   };
   requestAnimationFrame(loop);
 
-  let lcp = 0;
+  // LCP is final at the first input or scroll (the Web Vitals rule), so stop listening then.
+  let lcp = 0, po = null, done = false;
+  const show = (list) => {
+    const e = list.at(-1); if (!e) return;
+    lcp = e.startTime;
+    const v = (lcp / 1000).toFixed(2) + 's';
+    set('lcp', v); set('lcp2', v); set('lcp-big', (lcp / 1000).toFixed(1) + ' s');
+  };
+  const finish = () => { if (done || !po) return; show(po.takeRecords()); done = true; po.disconnect(); };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((t) => addEventListener(t, finish, { once: true, passive: true, capture: true }));
   try {
-    new PerformanceObserver((l) => {
-      const e = l.getEntries().at(-1); if (!e) return;
-      lcp = e.startTime;
-      const s = (lcp / 1000).toFixed(2) + 's';
-      set('lcp', s); set('lcp2', s); set('lcp-big', (lcp / 1000).toFixed(1) + ' s');
-    }).observe({ type: 'largest-contentful-paint', buffered: true });
+    po = new PerformanceObserver((l) => {
+      if (!done) show(l.getEntries());
+    });
+    po.observe({ type: 'largest-contentful-paint', buffered: true });
   } catch { /* older browsers */ }
 
   const weigh = () => {

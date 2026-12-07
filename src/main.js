@@ -52,6 +52,7 @@ if (!reduced) {
       copy.style.opacity = 1 - c * 1.1;
       foot.style.opacity = 1 - seg(p, 0, 0.1);
       frame.style.setProperty('--fo', seg(p, 0.5, 0.72));
+      hero.style.setProperty('--glow', seg(p, 0.3, 0.7) * (1 - 0.6 * seg(p, 0.85, 1)));
       frame.style.setProperty('--io', seg(p, 0.8, 0.95));
       hero.style.setProperty('--eo', seg(p, 0.7, 0.8) * (1 - seg(p, 0.95, 1)));
       $('.hero-end').style.opacity = seg(p, 0.7, 0.8) * (1 - seg(p, 0.96, 1));
@@ -148,14 +149,16 @@ $$('[data-resolve]').forEach((el) => {
   if (reduced) return;
   gsap.to(el.querySelectorAll('.w'), {
     color: '#ECEAE3', filter: 'blur(0px)', ease: 'none', stagger: 0.05,
-    scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 50%', scrub: 0.6 },
+    scrollTrigger: { trigger: el, start: 'top 82%', end: 'center 42%', scrub: 0.5 },
   });
 });
 
 if (!reduced) {
   /* generic reveals */
-  gsap.utils.toArray('.big, .ch-lede, .symptoms li, .plan, .cell, .rows li, .close-h, .close-sub, .url-form').forEach((el) => {
-    gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  // plain IntersectionObserver + CSS: no layout reads at start-up
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const t = e.target; t.classList.add('in'); io.unobserve(t); setTimeout(() => { t.style.transitionDelay = ''; }, 1400); } }), { rootMargin: '0px 0px -10% 0px' });
+  $$('.big, .ch-lede, .symptoms li, .plan, .cell, .rows li, .close-h, .close-sub, .url-form').forEach((el, i) => {
+    el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 0.06 + 's'; io.observe(el);
   });
 
   const mm = gsap.matchMedia();
@@ -165,7 +168,7 @@ if (!reduced) {
     cases.forEach((c, i) => {
       const next = cases[i + 1];
       if (!next) return;
-      gsap.to(c, { scale: 0.92, opacity: 0.25, transformOrigin: '50% 0%', ease: 'none',
+      gsap.to(c, { scale: 0.94, '--shade': 0.82, transformOrigin: '50% 0%', ease: 'none',
         scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
     });
   });
@@ -197,7 +200,7 @@ function later() {
 const idx = $$('.index a');
 ['top', 'noise', 'signal', 'craft', 'live', 'hire'].forEach((id, i) => {
   ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%',
-    onToggle: (s) => { if (s.isActive) idx.forEach((a, j) => a.classList.toggle('on', i === j)); } });
+    onToggle: (s) => { if (s.isActive) { idx.forEach((a, j) => a.classList.toggle('on', i === j)); $('.index').classList.toggle('hide', id === 'craft'); } } });
 });
 
 /* ---------- before / after ---------- */

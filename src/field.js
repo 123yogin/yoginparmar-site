@@ -10,7 +10,7 @@ layout(location=2) in vec2 aNoise;
 layout(location=3) in vec4 aSeed;
 layout(location=4) in vec3 aCol;
 layout(location=5) in vec3 aNCol;
-uniform vec2 uRes; uniform vec4 uFrame; uniform float uP; uniform float uT;
+uniform vec2 uRes; uniform vec4 uFrame; uniform float uP; uniform float uT; uniform vec4 uSafe; uniform vec4 uSafe2;
 uniform vec2 uMouse; uniform float uTile; uniform float uMotion;
 out vec3 vCol; out float vA;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -27,11 +27,18 @@ void main(){
   vec2 pos = mix(n, tp, p);
   float r = mix(aSeed.y * 6.283 + t * 0.25 * (aSeed.z - 0.5), 0.0, p);
   float sz = uTile * mix(0.35 + aSeed.w * 1.4, 0.84, p);
-  vec2 q = rot(r) * (aQuad * sz);
+  // noise state: many fragments are stretched into bars, like torn lines of text and buttons
+  float stretch = aSeed.y > 0.55 ? 1.0 + aSeed.z * 4.0 : 1.0;
+  vec2 q = rot(r) * (aQuad * sz * vec2(mix(stretch, 1.0, p), mix(aSeed.y > 0.55 ? 0.55 : 1.0, 1.0, p)));
   vec2 c = (pos + q) / uRes * 2.0 - 1.0;
   gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
   vCol = mix(aNCol, aCol, p);
-  vA = mix(0.18 + 0.42 * aSeed.w, 1.0, p);
+  vA = mix(0.16 + 0.44 * aSeed.w, 1.0, p);
+  // keep the copy readable: fragments fade where the headline and small print sit
+  vec2 s1 = step(uSafe.xy, pos) * step(pos, uSafe.xy + uSafe.zw);
+  vec2 s2 = step(uSafe2.xy, pos) * step(pos, uSafe2.xy + uSafe2.zw);
+  float safe = max(s1.x * s1.y, s2.x * s2.y);
+  vA *= mix(1.0, 0.22, safe * (1.0 - p));
 }`;
 
 const FS = `#version 300 es
@@ -44,7 +51,7 @@ const C = {
   ink: hex('#ECEAE3'), mute: hex('#5E626A'), lime: hex('#D4FF3A'),
   card: hex('#171A20'), line: hex('#2A2E35'),
 };
-const NOISE = ['#3B5BDB', '#8E9399', '#C9CCD1', '#4C6EF5', '#6B7078', '#E8590C'].map(hex);
+const NOISE = ['#3B5BDB', '#8E9399', '#C9CCD1', '#4C6EF5', '#6B7078', '#5C6470', '#B5532A'].map(hex);
 
 // [x, y, w, h, kind] in frame-normalised units, y down.
 const DESK = [
@@ -127,7 +134,7 @@ export function makeRenderer(canvas, { reduced, mobile }) {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
-  const U = {}; for (const k of ['uRes', 'uFrame', 'uP', 'uT', 'uMouse', 'uTile', 'uMotion']) U[k] = gl.getUniformLocation(prog, k);
+  const U = {}; for (const k of ['uRes', 'uFrame', 'uP', 'uT', 'uMouse', 'uTile', 'uMotion', 'uSafe', 'uSafe2']) U[k] = gl.getUniformLocation(prog, k);
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
@@ -137,6 +144,7 @@ export function makeRenderer(canvas, { reduced, mobile }) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const raf = (typeof requestAnimationFrame === 'function') ? requestAnimationFrame.bind(self) : (f) => setTimeout(() => f(performance.now()), 16);
+  let safe1 = [0, 0, 0, 0], safe2 = [0, 0, 0, 0];
   let count = 0, tile = 8, frame = [0, 0, 1, 1], w = 1, h = 1, built = '';
   let progress = 0, mouse = [-9999, -9999], visible = true, running = false, last = 0, time = 0, pending = false;
   const target = soft ? 1400 : mobile ? 2600 : 6500;
@@ -147,6 +155,7 @@ export function makeRenderer(canvas, { reduced, mobile }) {
     gl.uniform1f(U.uP, progress); gl.uniform1f(U.uT, time);
     gl.uniform2f(U.uMouse, ...mouse); gl.uniform1f(U.uTile, tile);
     gl.uniform1f(U.uMotion, still ? 0 : 1);
+    gl.uniform4f(U.uSafe, ...safe1); gl.uniform4f(U.uSafe2, ...safe2);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   }
   function loop(now) {
@@ -159,7 +168,8 @@ export function makeRenderer(canvas, { reduced, mobile }) {
 
   return {
     soft,
-    resize({ vw, vh, dpr, rect }) {
+    resize({ vw, vh, dpr, rect, safeA, safeB }) {
+      safe1 = safeA || [0, 0, 0, 0]; safe2 = safeB || [0, 0, 0, 0];
       dpr = soft ? Math.min(dpr, 1) : Math.min(dpr, mobile ? 1.5 : 2);
       w = vw; h = vh;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -192,7 +202,8 @@ export function createField(canvas, frameEl, { reduced, onCount }) {
   const mobile = matchMedia('(max-width: 760px)').matches;
   const measure = () => {
     const r = frameEl.getBoundingClientRect(), pr = canvas.getBoundingClientRect();
-    return { vw: pr.width || innerWidth, vh: pr.height || innerHeight, dpr: devicePixelRatio || 1, rect: [r.left - pr.left, r.top - pr.top, r.width, r.height] };
+    const box = (sel, pad) => { const el = document.querySelector(sel); if (!el || !el.offsetParent) return [0, 0, 0, 0]; const b = el.getBoundingClientRect(); return [b.left - pr.left - pad, b.top - pr.top - pad, b.width + pad * 2, b.height + pad * 2]; };
+    return { vw: pr.width || innerWidth, vh: pr.height || innerHeight, dpr: devicePixelRatio || 1, rect: [r.left - pr.left, r.top - pr.top, r.width, r.height], safeA: box('.hero-copy .h1', 24), safeB: box('.hero-foot p', 16) };
   };
   let send;
   if (canvas.transferControlToOffscreen && typeof Worker === 'function') {
