@@ -12,19 +12,19 @@ const fit = (s: string, max: number) => Math.min(max, +(92 / (s.length * 0.66)).
 const fs = fit(p.name, 19);
 const nfs = fit(next.name, 13);
 ---
-<Base title={`${p.name} — case study · Yogin Parmar`} description={`${p.line} ${p.proof}`} path={`/work/${p.slug}/`}>
+<Base title={`${p.name}: case study by Yogin Parmar`} description={`${p.line} ${p.proof}`} path={`/work/${p.slug}/`}>
   <article class="case">
     <header class="case__head">
-      <p class="case__meta mono"><span>Y—{p.no} / 06</span><span>{p.kind}</span><a href="/#work" data-tp="Index" data-tpno="Y—P">All work ↩</a></p>
+      <p class="case__meta mono"><span>Y/{p.no} of 06</span><span>{p.kind}</span><a href="/#work" data-tp="Index" data-tpno="Y/P">All work</a></p>
       <h1 class="case__title" style={`--fs:${fs}vw`}><span class="w"><span class="wi" style="--i:1">{p.name}</span></span></h1>
       <div class="case__intro">
         <p class="case__line">{p.line}</p>
-        <p class="case__proof"><i class="dot"></i>{p.proof}</p>
+        <p class="case__proof">{p.proof}</p>
       </div>
       <dl class="case__dl mono">
         <div><dt>Scope</dt><dd>{p.scope.join(', ')}</dd></div>
         <div><dt>Stack</dt><dd>{p.stack.join(', ')}</dd></div>
-        {p.url && <div><dt>{p.url.includes("github.com") ? "Code" : "Live"}</dt><dd><a href={p.url}>{p.urlLabel} ↗</a></dd></div>}
+        {p.url && <div><dt>{p.url.includes("github.com") ? "Code" : "Live"}</dt><dd><a href={p.url}>{p.urlLabel}</a></dd></div>}
       </dl>
     </header>
 
@@ -35,17 +35,17 @@ const nfs = fit(next.name, 13);
     </figure>
 
     <section class="case__sec" aria-labelledby="s1">
-      <h2 id="s1" class="case__k mono">01 · The problem</h2>
+      <h2 id="s1" class="case__k mono">The problem</h2>
       <p class="case__big" data-reveal>{p.problem}</p>
     </section>
     <section class="case__sec" aria-labelledby="s2">
-      <h2 id="s2" class="case__k mono">02 · What I built</h2>
+      <h2 id="s2" class="case__k mono">What I built</h2>
       <ol class="case__list">
         {p.built.map((b: string, i: number) => <li data-reveal><span class="mono">{String(i + 1).padStart(2, '0')}</span><p>{b}</p></li>)}
       </ol>
     </section>
     <section class="case__sec" aria-labelledby="s3">
-      <h2 id="s3" class="case__k mono">03 · Result</h2>
+      <h2 id="s3" class="case__k mono">Result</h2>
       <ul class="case__res">
         {p.result.map((r: string) => <li data-reveal>{r}</li>)}
       </ul>
@@ -56,8 +56,8 @@ const nfs = fit(next.name, 13);
       <a class="btn btn--red" href="/#contact" data-magnetic><span>Book a free teardown</span></a>
     </section>
 
-    <a class="next" href={`/work/${next.slug}/`} data-tp={next.name} data-tpno={`Y—${next.no}`} data-cursor="Next">
-      <span class="mono next__k">Next project · Y—{next.no}</span>
+    <a class="next" href={`/work/${next.slug}/`} data-tp={next.name} data-tpno={`Y/${next.no}`} data-cursor="Next">
+      <span class="mono next__k">Next project, Y/{next.no}</span>
       <span class="next__name" style={`--fs:${nfs}vw`}>{next.name}</span>
       <span class="next__proof">{next.proof}</span>
     </a>

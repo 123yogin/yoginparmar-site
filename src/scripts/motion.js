@@ -47,7 +47,8 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
   /* ---------- statement: words light up as you read ---------- */
   $$('[data-words]').forEach((p) => {
-    gsap.to(p.children, { color: '#0D0D0B', stagger: 0.1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+    gsap.to(p.children, { color: ink, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true } });
   });
 
   /* ---------- section titles slide in ---------- */
@@ -62,8 +63,13 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   });
 
   /* ---------- generic reveal ---------- */
+  // Content is visible until this runs; anything already on screen stays put, the rest fades in once.
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('[data-reveal]').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 0.07 + 's'; io.observe(el); });
+  $$('[data-reveal]').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('in'); return; }
+    el.style.transitionDelay = (i % 4) * 0.07 + 's'; io.observe(el);
+  });
+  document.documentElement.classList.add('rv');
 }
 
 /* ---------- before / after: one slow sweep the first time it is seen ---------- */
@@ -103,8 +109,8 @@ if (finePointer) {
   }
 
   $$('[data-magnetic]').forEach((m) => {
-    const mx = gsap.quickTo(m, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
-    const my = gsap.quickTo(m, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+    const mx = gsap.quickTo(m, 'x', { duration: 0.5, ease: 'power3.out' });
+    const my = gsap.quickTo(m, 'y', { duration: 0.5, ease: 'power3.out' });
     m.addEventListener('pointermove', (e) => {
       const r = m.getBoundingClientRect();
       mx((e.clientX - r.left - r.width / 2) * 0.3); my((e.clientY - r.top - r.height / 2) * 0.35);
