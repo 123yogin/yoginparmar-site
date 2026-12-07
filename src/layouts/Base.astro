@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import { cases, EMAIL, TEARDOWN_MAIL, HELLO_MAIL } from '../data/work';
+interface Props { title: string; description: string; page?: 'home' | 'case'; preload?: string }
+const { title, description, page = 'home', preload } = Astro.props;
+const site = 'https://yoginparmar.pages.dev';
+const canonical = new URL(Astro.url.pathname, site).href;
+const onHome = page === 'home';
+const h = (hash: string) => (onHome ? hash : '/' + hash);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0e0e10" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={site + '/og.png'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/departure-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yogin Parmar', jobTitle: 'Website designer and frontend engineer', email: 'mailto:' + EMAIL, url: site, sameAs: ['https://github.com/123yogin'] })} />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="hud-top">
+      <a class="brand" href="/" aria-label="Yogin Parmar, home">
+        <span class="brand-name">Yogin Parmar</span>
+        <span class="brand-role mono">Website design &amp; frontend</span>
+      </a>
+      <div class="tele mono" aria-label="Live page telemetry">
+        <span><i>IST</i> <b data-clock>--:--:--</b></span>
+        <span><i>FPS</i> <b data-tm="fps">--</b></span>
+        <span><i>LCP</i> <b data-tm="lcp">--</b></span>
+        <span class="tele-kb"><i>WEIGHT</i> <b data-tm="kb">--</b></span>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href={h('#work')} class="nav-l">Work</a>
+        <a href={h('#prices')} class="nav-l">Prices</a>
+        <a href={h('#contact')} class="nav-l">Contact</a>
+        <button class="kbtn mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="Open command menu">
+          <span class="kbtn-k">⌘K</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <nav class="tabbar mono" aria-label="Quick">
+      <a href={h('#work')}>Work</a>
+      <a href={h('#prices')}>Prices</a>
+      <a href={h('#contact')} class="tab-cta">Contact</a>
+      <button type="button" data-cmdk-open aria-label="Open command menu">⌘</button>
+    </nav>
+
+    <dialog class="cmdk" aria-label="Command menu">
+      <div class="cmdk-box">
+        <label class="cmdk-search">
+          <span class="mono" aria-hidden="true">›</span>
+          <input type="text" placeholder="Type a command or search…" aria-label="Search commands" autocomplete="off" spellcheck="false" />
+          <kbd class="mono">esc</kbd>
+        </label>
+        <ul class="cmdk-list" role="listbox" aria-label="Commands">
+          <li role="option" data-href={TEARDOWN_MAIL}><span>Send my URL for a free teardown</span><em class="mono">Email</em></li>
+          <li role="option" data-href={HELLO_MAIL}><span>Start a project with Yogin</span><em class="mono">Email</em></li>
+          <li role="option" data-copy={EMAIL}><span>Copy email address</span><em class="mono">Copy</em></li>
+          <li role="option" data-href={h('#prices')}><span>See prices</span><em class="mono">Jump</em></li>
+          <li role="option" data-href={h('#made')}><span>How this page is made</span><em class="mono">Jump</em></li>
+          <li role="option" data-href="/"><span>Back to the showroom</span><em class="mono">Jump</em></li>
+          {cases.map((c, i) => (
+            <li role="option" data-href={`/work/${c.slug}/`}><span>Open {c.name}</span><em class="mono">Case 0{i + 1}</em></li>
+          ))}
+        </ul>
+        <p class="cmdk-foot mono"><span>↑↓ move</span><span>↵ open</span><span>⌘K toggle</span></p>
+      </div>
+    </dialog>
+
+    <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><em class="mono"></em></span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <p class="toast mono" role="status" aria-live="polite"></p>
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Screen from '../../components/Screen.astro';
+import { cases, TEARDOWN_MAIL } from '../../data/work';
+
+export function getStaticPaths() {
+  return cases.map((c, i) => ({ params: { slug: c.slug }, props: { i } }));
+}
+const { i } = Astro.props as { i: number };
+const c = cases[i];
+const next = cases[(i + 1) % cases.length];
+const pad = (n: number) => String(n).padStart(2, '0');
+const rows = [
+  ...(c.year ? [{ k: 'Year', v: c.year }] : []),
+  { k: 'Role', v: c.role },
+  { k: 'Platform', v: c.platform },
+  { k: 'Stack', v: c.stack.join(', ') },
+];
+const letters = 'ABCDEFG';
+---
+<Base title={`${c.name} · Yogin Parmar`} description={c.lede} page="case">
+  <article class="case" data-case={c.slug} data-index={i}>
+    <a class="case-back mono" href={`/?at=${i}`} data-back><span aria-hidden="true">←</span> Showroom <kbd>esc</kbd></a>
+
+    <header class="case-hero">
+      <p class="case-count mono">Case {pad(i + 1)} / {pad(cases.length)} · {c.kind}</p>
+      <h1 class="case-title" data-split>{c.title}</h1>
+      <p class="case-lede">{c.lede}</p>
+    </header>
+
+    <div class="case-stage">
+      <div class="case-screen" style="view-transition-name: slab-screen">
+        <span class="slab-top mono"><span>{pad(i + 1)} / {c.kind}</span><span class="rec"><i></i>live</span></span>
+        <div class="case-screen-in"><Screen slug={c.slug} big eager /></div>
+      </div>
+    </div>
+
+    <section class="case-facts" aria-label="Key facts">
+      {c.facts.map((f) => (
+        <div class="fact" data-reveal><b>{f.v}</b><span class="mono">{f.k}</span></div>
+      ))}
+    </section>
+
+    <section class="case-table" aria-label="Project details">
+      {rows.map((r, j) => (
+        <div class="row" data-reveal><span class="mono">{letters[j]}</span><span class="row-k">{r.k}</span><span class="row-v">{r.v}</span></div>
+      ))}
+      {c.links.map((l) => (
+        <a class="row row-link" href={l.href} rel="noopener" data-reveal><span class="mono">{letters[rows.length]}</span><span class="row-k">Link</span><span class="row-v">{l.label} <span aria-hidden="true">↗</span></span></a>
+      ))}
+    </section>
+
+    <section class="case-body">
+      <div class="cb" data-reveal>
+        <h2 class="mono">The problem</h2>
+        <p class="cb-lead">{c.problem}</p>
+      </div>
+      <div class="cb" data-reveal>
+        <h2 class="mono">What I did</h2>
+        <ul>{c.did.map((d) => <li set:html={d.replace(/`([^`]+)`/g, '<code>$1</code>')} />)}</ul>
+      </div>
+      <div class="cb" data-reveal>
+        <h2 class="mono">Result</h2>
+        <ul class="cb-result">{c.result.map((d) => <li>{d}</li>)}</ul>
+      </div>
+    </section>
+
+    <aside class="case-cta" data-reveal>
+      <p>Want your website to get this level of care?</p>
+      <a class="btn btn-amber magnetic" href={TEARDOWN_MAIL}>Send my URL for a free teardown</a>
+    </aside>
+
+    <a class="case-next" href={`/work/${next.slug}/`}>
+      <span class="mono">Next case · {pad(((i + 1) % cases.length) + 1)}</span>
+      <span class="case-next-name">{next.name} <span aria-hidden="true">→</span></span>
+    </a>
+  </article>
+</Base>

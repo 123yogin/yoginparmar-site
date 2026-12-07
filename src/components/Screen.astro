@@ -1,0 +1,141 @@
+---
+// The "screen recording" inside each slab. All drawn in HTML/CSS, except DailyBudget,
+// which is a real capture of dailybudget.dpdns.org (Yogin's own site).
+interface Props { slug: string; big?: boolean; eager?: boolean }
+const { slug, big = false, eager = false } = Astro.props;
+
+// pixel cat, drawn in code (two walk frames). X = body, E = eye
+const catA = [
+  '........X.X.',
+  '........XXX.',
+  'X.......XEXE',
+  'X......XXXXX',
+  '.XXXXXXXXXX.',
+  '.XXXXXXXXX..',
+  '.XXXXXXXX...',
+  '.X.X...X.X..',
+];
+const catB = catA.slice(0, 7).concat(['..X.X...X.X.']);
+const px = (rows: string[]) =>
+  rows
+    .flatMap((r, y) =>
+      [...r].map((c, x) => (c === 'X' ? `${x}em ${y}em 0 var(--cat)` : c === 'E' ? `${x}em ${y}em 0 var(--amber)` : null)),
+    )
+    .filter(Boolean)
+    .join(',');
+const roles = ['TypeScript reviewer', 'React reviewer', 'Go reviewer', 'Rust reviewer', 'Postgres reviewer', 'Security reviewer', 'Terraform reviewer', 'Minimal-diff fixer', 'Frontend implementer', 'Deploy verification', 'SRE', 'UX research', 'Accessibility', 'Design systems', 'SEO', 'Pricing', 'LLM evals', 'RAG', 'MCP builder'];
+---
+<div class:list={['scr', `scr-${slug}`, { 'scr-big': big }]} aria-hidden="true">
+  {slug === 'dailybudget' && (
+    <div class="db">
+{big ? (
+        <picture>
+          <source media="(max-width: 860px)" srcset="/media/dailybudget-phone.webp" />
+          <img src="/media/dailybudget-desktop.webp" width="960" height="3200" alt="" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
+      ) : (
+        <img src="/media/dailybudget-phone.webp" width="300" height="3000" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+      )}
+    </div>
+  )}
+
+  {slug === 'clinic-platform' && (
+    <div class="cl">
+      <div class="cl-side"><b></b><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="cl-main">
+        <div class="cl-head"><span>Today</span><span class="cl-pill">15 doctor screens</span></div>
+        <div class="cl-grid">
+          {Array.from({ length: 20 }).map((_, i) => <span class:list={['cl-cell', { ['cl-b' + (i % 4)]: [1, 4, 6, 9, 12, 15, 18].includes(i) }]} style={`--d:${(i * 0.37) % 4}s`}></span>)}
+        </div>
+        <div class="cl-pipe">
+          <span>Cloudflare</span><span>Tunnel</span><span>Caddy</span><span>Django</span><span>Postgres</span>
+          <em class="cl-dot"></em>
+        </div>
+        <div class="cl-stats"><span><b>17</b> models</span><span><b>22</b> screens</span><span><b>$0</b>/mo</span></div>
+      </div>
+    </div>
+  )}
+
+  {slug === 'oci-assume' && (
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>zsh</span></div>
+      <div class="term-body">
+        <p class="t1"><span class="pr">$</span> brew install --cask 123yogin/tap/oci-assume</p>
+        <p class="t2 ok">✓ oci-assume installed</p>
+        <p class="t3"><span class="pr">$</span> oci-assume</p>
+        <p class="t4 dim">? profile</p>
+        <p class="t5 sel">› staging&nbsp;&nbsp;<span class="dim">ap-mumbai-1</span></p>
+        <p class="t6 ok">✓ session refreshed, no browser</p>
+        <p class="t7"><span class="pr">$</span> oci iam region list<span class="caret"></span></p>
+      </div>
+    </div>
+  )}
+
+  {slug === 'pixel-pet' && (
+    <div class="pp">
+      <div class="pp-win">
+        <div class="pp-bar"><i></i><i></i><i></i></div>
+        <div class="pp-lines"><b></b><b></b><b></b><b></b></div>
+      </div>
+      <div class="pp-cat">
+        <span class="pp-f pp-fa" style={`box-shadow:${px(catA)}`}></span>
+        <span class="pp-f pp-fb" style={`box-shadow:${px(catB)}`}></span>
+      </div>
+      <div class="pp-meta"><span>0 permissions</span><span>no network</span><span>1.5 MB</span></div>
+    </div>
+  )}
+
+  {slug === 'the-agency' && (
+    <div class="ag">
+      <div class="ag-nums">
+        <p><b>63</b><span>agents</span></p><p><b>74</b><span>skills</span></p><p><b>42</b><span>MCP servers</span></p><p><b>17</b><span>plugins</span></p>
+      </div>
+      <div class="ag-roll"><ul>{[...roles, ...roles].map((r) => <li><em>✓</em>{r}</li>)}</ul></div>
+    </div>
+  )}
+
+  {slug === 'blog' && (
+    <div class="bl">
+      <div class="bl-src">
+        <p class="b1"># Shipping on Friday</p>
+        <p class="b2">Reading time: 4 min</p>
+        <p class="b3">## Why caching matters</p>
+        <p class="b4">```ts</p>
+        <p class="b5">redis.get('posts')</p>
+        <p class="b6">```</p>
+      </div>
+      <div class="bl-out">
+        <h4>Shipping on Friday</h4>
+        <small>4 min read</small>
+        <span class="ln"></span><span class="ln s"></span>
+        <h5>Why caching matters</h5>
+        <code>redis.get('posts')</code>
+        <span class="ln"></span><span class="ln s"></span>
+      </div>
+      <div class="bl-chips"><span>RSS</span><span>S3</span><span>SES</span><span>SNS</span><span>Redis</span></div>
+    </div>
+  )}
+
+  {slug === 'this-site' && (
+    <div class="ts">
+      <p class="ts-k">Measured in your browser</p>
+      <dl>
+        <div><dt>LCP</dt><dd data-tm="lcp">—</dd></div>
+        <div><dt>Page weight</dt><dd data-tm="kb">—</dd></div>
+        <div><dt>Requests</dt><dd data-tm="req">—</dd></div>
+        <div><dt>Frame rate</dt><dd data-tm="fps">—</dd></div>
+      </dl>
+      <div class="ts-bars" data-tm="bars">{Array.from({ length: 24 }).map(() => <i></i>)}</div>
+      <p class="ts-foot">0 trackers · 0 cookies</p>
+    </div>
+  )}
+
+  {slug === 'your-site' && (
+    <div class="ys">
+      <div class="ys-noise"></div>
+      <p class="ys-a">No signal</p>
+      <p class="ys-b">Slot 08 is open</p>
+      <p class="ys-c">Your website goes here.</p>
+    </div>
+  )}
+</div>

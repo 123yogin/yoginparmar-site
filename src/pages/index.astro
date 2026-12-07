@@ -1,0 +1,209 @@
+---
+import Base from '../layouts/Base.astro';
+import Screen from '../components/Screen.astro';
+import { cases, EMAIL, TEARDOWN_MAIL, HELLO_MAIL } from '../data/work';
+
+const slabs = [
+  ...cases.map((c) => ({ slug: c.slug, name: c.name, kind: c.kind, proof: c.proof, href: `/work/${c.slug}/` })),
+  { slug: 'this-site', name: 'This site', kind: 'You are inside it', proof: 'Built by hand with Astro, GSAP and CSS 3D. The numbers on this screen are measured live.', href: '#made' },
+  { slug: 'your-site', name: 'Your site', kind: 'Slot 08 · open', proof: 'Send me your URL. I will send back a short video teardown, free.', href: '#contact' },
+];
+const N = slabs.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const dOf = (i: number) => (((i % N) + N + N / 2) % N) - N / 2;
+---
+<Base
+  title="Yogin Parmar · Websites people remember"
+  description="Yogin Parmar designs and builds unique, high-end websites and web apps, with the cloud engineering underneath that keeps them fast and secure. Fixed prices."
+  preload="/media/dailybudget-phone.webp"
+>
+  <!-- ============ THE SHOWROOM ============ -->
+  <section class="showroom" id="work" aria-label="Selected work, interactive showroom" style={`--n:${N}`} data-showroom>
+    <div class="stage">
+      <div class="room" aria-hidden="true">
+        <div class="room-spot"></div>
+        <div class="room-floor"></div>
+      </div>
+
+      <p class="marquee-name" aria-hidden="true"><span data-bigname>{slabs[0].name}</span></p>
+
+      <div class="intro">
+        <h1 class="intro-h">
+          <span class="intro-l"><span>Websites people <em>remember,</em></span></span>
+          <span class="intro-l"><span>engineered to never break.</span></span>
+        </h1>
+        <p class="intro-book mono"><i class="dot"></i> Now booking · Q1 2027</p>
+        <p class="intro-p">I design and build unique websites and web apps, frontend and UI/UX, on cloud engineering that keeps them fast and secure.</p>
+      </div>
+
+      <ol class="arc" data-arc aria-label="Work">
+        {slabs.map((s, i) => (
+          <li class="slab-wrap" data-i={i} style={`--d:${dOf(i)};--ad:${Math.abs(dOf(i))};z-index:${100 - Math.abs(dOf(i)) * 10}${Math.abs(dOf(i)) > 3.3 ? ';visibility:hidden' : ''}`}>
+            <a class="slab" href={s.href} data-slab={s.slug} data-proof={s.proof} tabindex={i === 0 ? 0 : -1} aria-label={`${pad(i + 1)} of ${pad(N)}: ${s.name}. ${s.proof}`}>
+              <span class="slab-top mono"><span>{pad(i + 1)} / {s.kind}</span><span class="rec"><i></i>{s.slug === 'your-site' ? 'idle' : 'live'}</span></span>
+              <span class="slab-screen"><Screen slug={s.slug} eager={i === 0} /></span>
+              <span class="slab-label"><b>{s.name}</b></span>
+              <span class="slab-shade"></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="caption" aria-live="polite">
+        <p class="cap-count mono"><b data-cap-i>01</b> / {pad(N)}</p>
+        <p class="cap-proof" data-cap-proof>{slabs[0].proof}</p>
+        <p class="cap-enter mono"><span class="k">Enter ↵</span> <span class="hint-desk">to open</span><span class="hint-touch">Tap the screen to open</span></p>
+      </div>
+
+      <p class="corner-l mono"><span class="hint-desk">Drag · Scroll · ← →</span><span class="hint-touch">Swipe to browse</span></p>
+      <p class="corner-r mono"><i class="dot"></i> Now booking · Q1 2027</p>
+
+      <div class="dial" aria-hidden="true">{slabs.map((_, i) => <i data-dial={i}></i>)}</div>
+    </div>
+    <div class="showroom-track" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ OFFER ============ -->
+  <section class="sec offer" id="offer" aria-labelledby="offer-h">
+    <p class="eyebrow mono"><span>01</span> What I make</p>
+    <h2 id="offer-h" class="statement" data-words>
+      Most websites are templates with a logo swapped in. I make the other kind: one idea nobody else has, built so well it feels like an object you can pick up. Then I keep it fast, secure and online.
+    </h2>
+    <div class="pillars">
+      <article class="pillar" data-reveal>
+        <span class="pillar-n mono">A</span>
+        <h3>Design</h3>
+        <p>Art direction, UI and UX. One strong idea for your brand, then every screen, state and hover worked out, on phones first.</p>
+      </article>
+      <article class="pillar" data-reveal>
+        <span class="pillar-n mono">B</span>
+        <h3>Frontend</h3>
+        <p>Hand-built with Astro or React, GSAP motion, 3D and WebGL when it earns its place. Accessible and smooth on a mid-range phone.</p>
+      </article>
+      <article class="pillar" data-reveal>
+        <span class="pillar-n mono">C</span>
+        <h3>Engineering</h3>
+        <p>I am also a DevOps and cloud engineer: hosting, CI/CD, security headers, backups and monitoring. Your site does not fall over after launch.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ HOW THIS PAGE IS MADE ============ -->
+  <section class="sec made" id="made" aria-labelledby="made-h">
+    <p class="eyebrow mono"><span>02</span> How this page is made</p>
+    <div class="made-grid">
+      <h2 id="made-h" class="made-h" data-reveal>This page is the proof.<br /><em>Yours can feel like this.</em></h2>
+      <div class="made-panel" data-reveal>
+        <p class="made-note mono">Measured in your browser, just now</p>
+        <dl class="made-dl">
+          <div><dt class="mono">Largest paint</dt><dd data-tm="lcp">—</dd></div>
+          <div><dt class="mono">Page weight</dt><dd data-tm="kb">—</dd></div>
+          <div><dt class="mono">Requests</dt><dd data-tm="req">—</dd></div>
+          <div><dt class="mono">Frame rate</dt><dd data-tm="fps">—</dd></div>
+        </dl>
+        <ul class="made-list mono">
+          <li><span>Framework</span><span>Astro, static HTML</span></li>
+          <li><span>Motion</span><span>GSAP + ScrollTrigger, Lenis</span></li>
+          <li><span>The showroom</span><span>CSS 3D, no WebGL needed</span></li>
+          <li><span>Fonts</span><span>3 open-licence, self-hosted</span></li>
+          <li><span>Trackers / cookies</span><span>0 / 0</span></li>
+          <li><span>Hosting</span><span>Cloudflare Pages, global CDN</span></li>
+          <li><span>Reduced motion</span><span>Respected</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICES: needs Yogin OK -->
+  <section class="sec prices" id="prices" aria-labelledby="prices-h">
+    <p class="eyebrow mono"><span>03</span> Prices</p>
+    <h2 id="prices-h" class="sec-h" data-reveal>Fixed prices. <em>No surprises.</em></h2>
+    <p class="sec-sub" data-reveal>You know the price before we start. Every package includes design, build, launch, hosting setup and 30 days of fixes.</p>
+    <div class="tiers">
+      <article class="tier" data-reveal data-tilt>
+        <header><p class="tier-n mono">Package 01</p><h3>Launch</h3></header>
+        <p class="tier-price"><b>$2,500</b><span class="mono">fixed · ~3 weeks</span></p>
+        <p class="tier-for">A new landing page that makes people stop scrolling.</p>
+        <ul>
+          <li>One page, designed from scratch</li>
+          <li>Scroll motion and hover detail</li>
+          <li>Perfect on phones</li>
+          <li>SEO basics and fast, secure hosting</li>
+          <li>2 rounds of changes</li>
+        </ul>
+        <a class="btn btn-ghost magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Launch package')}`}>Ask about Launch</a>
+      </article>
+      <article class="tier tier-hot" data-reveal data-tilt>
+        <header><p class="tier-n mono">Package 02 · most picked</p><h3>Redesign</h3></header>
+        <p class="tier-price"><b>$7,500</b><span class="mono">fixed · ~8 weeks</span></p>
+        <p class="tier-for">Your whole website, rebuilt so it finally looks like you.</p>
+        <ul>
+          <li>Up to 8 pages</li>
+          <li>Art direction + design system</li>
+          <li>Motion, page transitions, micro-interactions</li>
+          <li>Speed and security setup, CI/CD</li>
+          <li>3 rounds of changes</li>
+        </ul>
+        <a class="btn btn-amber magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Redesign package')}`}>Ask about Redesign</a>
+      </article>
+      <article class="tier" data-reveal data-tilt>
+        <header><p class="tier-n mono">Package 03</p><h3>Showroom</h3></header>
+        <p class="tier-price"><b>$12,000</b><span class="mono">fixed · ~10 weeks</span></p>
+        <p class="tier-for">A signature site built around one interactive idea, like this one.</p>
+        <ul>
+          <li>Everything in Redesign, up to 12 pages</li>
+          <li>One custom interactive world: 3D, WebGL or a playful interface</li>
+          <li>Built to stay fast on phones</li>
+          <li>Launch checked page by page</li>
+          <li>3 rounds of changes</li>
+        </ul>
+        <a class="btn btn-ghost magnetic" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Showroom package')}`}>Ask about Showroom</a>
+      </article>
+    </div>
+    <div class="extras" data-reveal>
+      <p><b>Care plan · $400 / month.</b> Hosting, uptime watch, speed checks and small changes, by the person who built it.</p>
+      <p><b>Not sure yet?</b> Send your URL and get a free 5-minute video teardown of your current site.</p>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section class="sec process" aria-labelledby="process-h">
+    <p class="eyebrow mono"><span>04</span> How it goes</p>
+    <h2 id="process-h" class="sec-h" data-reveal>Four steps, <em>one person.</em></h2>
+    <ol class="steps">
+      <li data-reveal><span class="mono">Step 01</span><h3>Teardown</h3><p>I record a short video going through your current site: what works, what hurts, what is slow. Free.</p></li>
+      <li data-reveal><span class="mono">Step 02</span><h3>The idea</h3><p>I find the one idea only your brand can own and show it as designs for your key screens, phone and desktop.</p></li>
+      <li data-reveal><span class="mono">Step 03</span><h3>Build</h3><p>You get a private preview link that updates as I build, so you watch it come to life and comment as we go.</p></li>
+      <li data-reveal><span class="mono">Step 04</span><h3>Launch &amp; care</h3><p>Hosting, speed and security set up properly. I stay on for fixes, or on a care plan if you want.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="sec faq" aria-labelledby="faq-h">
+    <p class="eyebrow mono"><span>05</span> Questions</p>
+    <h2 id="faq-h" class="sec-h" data-reveal>Straight answers.</h2>
+    <div class="faq-list">
+      <details data-reveal><summary>Why a fixed price?</summary><p>Because you should know what you are spending before we start. The scope is agreed up front; if you want something bigger later, we price that part separately.</p></details>
+      <details data-reveal><summary>Will a site this animated be slow?</summary><p>No. Motion is the polish, not the weight. This page is static HTML with a small amount of JavaScript, it respects reduced-motion settings, and its real load numbers are shown above.</p></details>
+      <details data-reveal><summary>Can you host and look after it too?</summary><p>Yes. That is the DevOps side of what I do: hosting, deploy pipeline, security headers, backups and uptime watch. It is included at launch and continues on the care plan.</p></details>
+      <details data-reveal><summary>I only want a second opinion on my site.</summary><p>Send me the URL. You get a free 5-minute video teardown, no strings attached.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="sec contact" id="contact" aria-labelledby="contact-h">
+    <p class="eyebrow mono"><span>06</span> Slot 08 is open</p>
+    <h2 id="contact-h" class="contact-h"><span class="ch-l"><span>Is your website</span></span><span class="ch-l"><em>forgettable?</em></span></h2>
+    <p class="contact-p" data-reveal>Send me your URL. I will reply with a short video teardown and an honest idea of what it could become.</p>
+    <div class="contact-row" data-reveal>
+      <a class="btn btn-amber btn-xl magnetic" href={TEARDOWN_MAIL}>Send my URL <span aria-hidden="true">→</span></a>
+      <button class="btn btn-ghost btn-xl magnetic" type="button" data-copy={EMAIL}><span class="mono">{EMAIL}</span></button>
+    </div>
+    <footer class="foot mono">
+      <span>© 2026 Yogin Parmar</span>
+      <a href="https://github.com/123yogin">GitHub</a>
+      <a href={HELLO_MAIL}>Email</a>
+      <span>India · <b data-clock>--:--</b> IST</span>
+    </footer>
+  </section>
+</Base>

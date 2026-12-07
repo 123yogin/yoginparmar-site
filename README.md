@@ -1,15 +1,18 @@
-# yoginparmar-site
+# yoginparmar-site · direction C "The Showroom"
 
-Source for Yogin Parmar's portfolio site (yoginparmar.pages.dev).
-
-Plain HTML and CSS, built by a zero-dependency Node script.
+Yogin Parmar's portfolio: the whole home page is one object you play with — a CSS-3D arc of
+glowing "screens", one per project, each playing a live demo drawn in HTML/CSS.
 
 ```sh
-node build.mjs        # writes dist/
-npx wrangler pages deploy dist --project-name yoginparmar
+npm install
+npm run build      # static site in dist/
 ```
 
-- `src/content.mjs`: every word on the site
-- `src/assets/style.css`: the design (light and dark)
-- `src/public/`: favicon, OG image, `_headers`
-- `tools/og.html`: source for the OpenGraph image
+- `src/data/work.ts` — every case-study fact (checked against GitHub / case-study notes)
+- `src/components/Screen.astro` — the animated screen inside each slab
+- `src/pages/index.astro` — showroom, offer, "how this page is made", prices, process, FAQ, contact
+- `src/pages/work/[slug].astro` — case pages (cross-document view transition from the slab)
+- `src/scripts/site.ts` — Lenis, GSAP ScrollTrigger, showroom physics, ⌘K menu, cursor, live telemetry
+- `tools/` — screenshot helpers (Playwright from ~/hq-testtools)
+
+Prices are a proposal: see the `<!-- PRICES: needs Yogin OK -->` comment in index.astro.
