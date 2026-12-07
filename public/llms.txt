@@ -1,0 +1,29 @@
+# Yogin Parmar · Website design and redesign
+
+> Yogin Parmar is a freelance web designer and developer (and a DevOps and cloud engineer) in Gandhinagar, India. He redesigns websites for startups and small teams anywhere: a unique design, a hand-built frontend with motion, and the hosting, monitoring and backups that keep it fast and online. Fixed prices in US dollars, agreed before work starts. Every project starts with a free 5-minute video teardown of your current site.
+
+Key facts:
+- Who: Yogin Parmar, one person from design to deployment. Based in Gandhinagar, Gujarat, India (IST, UTC+5:30). Works directly with clients worldwide, mostly in writing, short videos and preview links; calls in the client's morning or evening.
+- Prices (fixed): Landing page $2,500 (one page, 2 to 3 weeks). Website redesign $6,000 (up to 8 pages, 6 to 8 weeks; content moved over, redirects kept). Signature site $12,000 (one big idea, custom WebGL or interactive pieces, 8 to 10 weeks). Care plan $300 a month (hosting, uptime checks, backups, speed watch, small changes).
+- Process: 1 Teardown (free video), 2 Direction (a live first screen in the browser), 3 Build (preview link, speed and accessibility checked on every deploy), 4 Launch and care.
+- Ownership: the client owns the code, the design files, the domain and the hosting accounts.
+- Contact: yoginparmar.work@gmail.com, or send your URL with the form at https://yoginparmar.pages.dev/#teardown
+
+## Work (real projects he designed, built and runs)
+- [DailyBudget](https://dailybudget.dpdns.org): Android budgeting app and its website; reads bank SMS on the phone, no internet permission, offline money advisor. Kotlin, Jetpack Compose, llama.cpp, Next.js, Cloudflare Pages.
+- This website (https://yoginparmar.pages.dev): his own redesign, from a plain template look to one idea (noise to signal); Vite, GSAP, Lenis, raw WebGL2, static on Cloudflare.
+- Veterinary clinic platform: Django + React platform for doctors and pet owners (records, treatment plans, scheduling, billing, owner portal); Terraform on Oracle Cloud, Cloudflare Tunnel, $0 a month cloud spend.
+- [Pixel Pet](https://github.com/123yogin/pixel-pet): macOS desktop pet, every sprite drawn in code, 1.5 MB, no network, 229 tests.
+- [oci-assume](https://github.com/123yogin/oci-assume): Go CLI to switch Oracle Cloud profiles.
+- [DevOps showcase](https://showcase.dailybudget.dpdns.org): live status page shipped with GitHub Actions and Argo CD on k3s, with Prometheus and Grafana.
+
+## Pages
+- [Home](https://yoginparmar.pages.dev/): everything above on one page
+- [Prices](https://yoginparmar.pages.dev/#prices)
+- [Questions and answers](https://yoginparmar.pages.dev/#faq)
+- [About](https://yoginparmar.pages.dev/#about)
+- [Free teardown / contact](https://yoginparmar.pages.dev/#teardown)
+
+## Optional
+- [GitHub](https://github.com/123yogin)
+- [LinkedIn](https://www.linkedin.com/in/yogin-parmar-15b7aa1a8/)
